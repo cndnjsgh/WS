@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:16
+    container_name: ws-postgres
+    environment:
+      POSTGRES_USER: ws_app
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ws
+    ports:
+      - "5433:5432"
+    volumes:
+      - ws-pgdata:/var/lib/postgresql/data
+
+volumes:
+  ws-pgdata:
