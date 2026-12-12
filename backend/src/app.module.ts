@@ -1,10 +1,38 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { config } from 'dotenv';
+import { UsersModule } from './users/users.module';
+import { PostsModule } from './posts/posts.module';
+import { InfoPostsModule } from './info-posts/info-posts.module';
+import { CommentsModule } from './comments/comments.module';
+import { LikesModule } from './likes/likes.module';
+import { SavingsModule } from './savings/savings.module';
 
 @Module({
-  imports: [ConfigModule.forRoot({ isGlobal: true})],
+  imports: [ConfigModule.forRoot({ isGlobal: true}),
+    TypeOrmModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        type: 'postgres',
+        host: config.get('DB_HOST'),
+        port: Number(config.get('DB_PORT')),
+        username: config.get('DB_USER'),
+        password: config.get('DB_PASSWORD'),
+        database: config.get('DB_NAME'),
+        autoLoadEntities: true,
+        synchronize: false,
+      }),
+    }),
+    UsersModule,
+    PostsModule,
+    InfoPostsModule,
+    CommentsModule,
+    LikesModule,
+    SavingsModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })
