@@ -10,6 +10,7 @@ import { InfoPostsModule } from './info-posts/info-posts.module';
 import { CommentsModule } from './comments/comments.module';
 import { LikesModule } from './likes/likes.module';
 import { SavingsModule } from './savings/savings.module';
+import { AuthModule } from './auth/auth.module';
 
 @Module({
   imports: [ConfigModule.forRoot({ isGlobal: true}),
@@ -32,6 +33,7 @@ import { SavingsModule } from './savings/savings.module';
     CommentsModule,
     LikesModule,
     SavingsModule,
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [AppService],
