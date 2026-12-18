@@ -1,5 +1,6 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { OptionalAuthGuard } from '../auth/optional-auth.guard';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { User } from '../users/user.entity';
 import { IdParamDto } from '../common/dto/id-param.dto';
@@ -16,14 +17,16 @@ import { PostsService } from './posts.service';
 export class PostsController {
   constructor(private posts: PostsService) {}
 
+  @UseGuards(OptionalAuthGuard)
   @Get()
-  list(@Query() q: ListPostsQuery): Promise<PageResponseDto<PostListItemDto>> {
-    return this.posts.list(q);
+  list(@CurrentUser() me: User | null, @Query() q: ListPostsQuery): Promise<PageResponseDto<PostListItemDto>> {
+    return this.posts.list(q, me?.id ?? null);
   }
 
+  @UseGuards(OptionalAuthGuard)
   @Get(':id')
-  get(@Param() { id }: IdParamDto): Promise<PostDetailDto> {
-    return this.posts.get(id);
+  get(@CurrentUser() me: User | null, @Param() { id }: IdParamDto): Promise<PostDetailDto> {
+    return this.posts.get(id, me?.id ?? null);
   }
 
   @UseGuards(JwtAuthGuard)

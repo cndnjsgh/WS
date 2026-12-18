@@ -10,12 +10,16 @@ import { UpdatePostDto } from './dto/update-post.dto';
 import { ListPostsQuery } from './dto/list-posts.query';
 import { PostDetailDto } from './dto/post-detail.dto';
 import { PostListItemDto } from './dto/post-list-item.dto';
+import { LikesService } from '../likes/likes.service';
 
 @Injectable()
 export class PostsService {
-  constructor(@InjectRepository(UserPost) private repo: Repository<UserPost>) {}
+  constructor(
+    @InjectRepository(UserPost) private repo: Repository<UserPost>,
+    private likes: LikesService,
+  ) {}
 
-  async list({ sort, page }: ListPostsQuery): Promise<PageResponseDto<PostListItemDto>> {
+  async list({ sort, page }: ListPostsQuery, userId: string | null): Promise<PageResponseDto<PostListItemDto>> {
     const qb = this.repo
       .createQueryBuilder('p')
       .leftJoinAndSelect('p.author', 'u')
@@ -26,13 +30,17 @@ export class PostsService {
     else qb.orderBy('p.createdAt', 'DESC').addOrderBy('p.id', 'DESC');
 
     const [rows, total] = await qb.getManyAndCount();
-    return PageResponseDto.of(rows.map((p) => PostListItemDto.from(p)), total, page);
+    const liked = userId
+      ? await this.likes.likedIds(userId, 'user', rows.map((p) => p.id))
+      : new Set<string>();
+    return PageResponseDto.of(rows.map((p) => PostListItemDto.from(p, liked.has(p.id))), total, page);
   }
 
-  async get(id: string): Promise<PostDetailDto> {
+  async get(id: string, userId: string | null): Promise<PostDetailDto> {
     const post = await this.repo.findOne({ where: { id }, relations: { author: true } });
     if (!post) throw new NotFoundException('없는 글이에요');
-    return PostDetailDto.from(post);
+    const liked = userId ? (await this.likes.status(userId, 'user', id)).liked : false;
+    return PostDetailDto.from(post, liked);
   }
 
   async create(userId: string, dto: CreatePostDto): Promise<IdResponseDto> {

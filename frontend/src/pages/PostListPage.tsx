@@ -58,7 +58,7 @@ export default function PostListPage() {
                 <li key={post.id}>
                   <Link to={`/posts/${post.id}`}>{post.title}</Link>
                   <span> · {post.author}</span>
-                  <span> · 좋아요 {post.likeCount}</span>
+                  <span> · {post.liked ? '♥' : '♡'} {post.likeCount}</span>
                   <span> · {new Date(post.createdAt).toLocaleDateString('ko-KR')}</span>
                 </li>
               ))}

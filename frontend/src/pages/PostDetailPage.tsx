@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/client';
 import { errorStatus } from '../api/error-message';
 import { useAuth } from '../auth/auth-context';
+import { LikeButton } from '../components/LikeButton';
 import type { PostDetail } from '../types/api';
 import { postErrorMessage } from './post-errors';
 
@@ -54,9 +55,10 @@ export default function PostDetailPage() {
       <h1>{post.title}</h1>
       <p>
         {post.author} · {new Date(post.createdAt).toLocaleString('ko-KR')}
-        {post.updatedAt && ' (수정됨)'} · 좋아요 {post.likeCount}
+        {post.updatedAt && ' (수정됨)'}
       </p>
       <div style={{ whiteSpace: 'pre-wrap' }}>{post.content}</div>
+      <LikeButton key={post.id} postId={post.id} liked={post.liked} likeCount={post.likeCount} />
       {isOwner && (
         <div>
           <Link to={`/posts/${post.id}/edit`}>수정</Link>

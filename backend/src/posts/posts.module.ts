@@ -4,9 +4,10 @@ import { UserPost } from './user-post.entity';
 import { PostsController } from './posts.controller';
 import { PostsService } from './posts.service';
 import { AuthModule } from '../auth/auth.module';
+import { LikesModule } from '../likes/likes.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([UserPost]), AuthModule],
+  imports: [TypeOrmModule.forFeature([UserPost]), AuthModule, LikesModule],
   controllers: [PostsController],
   providers: [PostsService],
 })

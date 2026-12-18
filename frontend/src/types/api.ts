@@ -27,3 +27,5 @@ export type PostDetail = {
 };
 
 export type IdResponse = { id: string };
+
+export type LikeStatus = { liked: boolean; likeCount: number };
