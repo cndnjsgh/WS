@@ -1,0 +1,48 @@
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { CurrentUser } from '../auth/current-user.decorator';
+import { User } from '../users/user.entity';
+import { IdParamDto } from '../common/dto/id-param.dto';
+import { IdResponseDto } from '../common/dto/id-response.dto';
+import { PageResponseDto } from '../common/dto/page-response.dto';
+import { CreatePostDto } from './dto/create-post.dto';
+import { UpdatePostDto } from './dto/update-post.dto';
+import { ListPostsQuery } from './dto/list-posts.query';
+import { PostDetailDto } from './dto/post-detail.dto';
+import { PostListItemDto } from './dto/post-list-item.dto';
+import { PostsService } from './posts.service';
+
+@Controller('posts')
+export class PostsController {
+  constructor(private posts: PostsService) {}
+
+  @Get()
+  list(@Query() q: ListPostsQuery): Promise<PageResponseDto<PostListItemDto>> {
+    return this.posts.list(q);
+  }
+
+  @Get(':id')
+  get(@Param() { id }: IdParamDto): Promise<PostDetailDto> {
+    return this.posts.get(id);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post()
+  create(@CurrentUser() me: User, @Body() dto: CreatePostDto): Promise<IdResponseDto> {
+    return this.posts.create(me.id, dto);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Patch(':id')
+  @HttpCode(204)
+  update(@CurrentUser() me: User, @Param() { id }: IdParamDto, @Body() dto: UpdatePostDto): Promise<void> {
+    return this.posts.update(me, id, dto);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Delete(':id')
+  @HttpCode(204)
+  remove(@CurrentUser() me: User, @Param() { id }: IdParamDto): Promise<void> {
+    return this.posts.remove(me, id);
+  }
+}

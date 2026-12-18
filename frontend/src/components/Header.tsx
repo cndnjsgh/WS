@@ -13,6 +13,7 @@ export default function Header() {
   return (
     <header>
       <Link to="/">WS</Link>
+      <Link to="/posts">게시판</Link>
       {!loading &&
         (me ? (
           <>
