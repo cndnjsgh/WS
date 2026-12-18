@@ -1,13 +1,18 @@
-import { Controller, Get, Req, Res, Query, UnauthorizedException } from '@nestjs/common';
+import { Controller, Get, Req, Res, Query, UnauthorizedException, UseGuards, Post, Body, HttpCode } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { randomBytes } from 'crypto';
 import type { Request, Response } from 'express';
 import { AuthService } from './auth.service';
 import { OAuthCallbackQuery } from './dto/oauth-callback.query';
+import { JwtAuthGuard } from './jwt-auth.guard';
+import { CurrentUser } from './current-user.decorator';
+import { User } from '../users/user.entity';
+import { MeResponseDto } from './dto/me-response.dto';
+import { SignupDto } from './dto/signup.dto';
 
 @Controller('auth')
 export class AuthController {
-  constructor(private auth: AuthService, private config: ConfigService) {}
+  constructor(private auth: AuthService, private config: ConfigService) { }
 
   @Get('google')
   googleStart(@Res() res: Response) {
@@ -29,10 +34,36 @@ export class AuthController {
     res.clearCookie('oauth_state');
     if (!saved || saved !== q.state) throw new UnauthorizedException('잘못된 로그인 요청이에요');
 
-    // 사용자가 구글 화면에서 취소하면 code 없이 error만 옴
     if (q.error || !q.code) return res.redirect('/login?error=cancelled');
 
     const profile = await this.auth.getGoogleProfile(q.code);
     await this.auth.loginOrSignup(res, 'GOOGLE', profile.id, profile.email);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('me')
+  me(@CurrentUser() me: User): MeResponseDto {
+    return MeResponseDto.from(me);
+  }
+
+  @Post('signup')
+  signup(
+    @Body() dto: SignupDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<MeResponseDto> {
+    return this.auth.signup(req, res, dto.nickname);
+  }
+
+  @Post('refresh')
+  @HttpCode(204)
+  refresh(@Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<void> {
+    return this.auth.refresh(req, res);
+  }
+
+  @Post('logout')
+  @HttpCode(204)
+  logout(@Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<void> {
+    return this.auth.logout(req, res);
   }
 }

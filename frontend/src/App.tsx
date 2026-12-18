@@ -1,15 +1,18 @@
-import { useEffect, useState } from "react";
-import { api } from "./api/client";
+import { Route, Routes } from 'react-router-dom';
+import Header from './components/Header';
+import HomePage from './pages/HomePage';
+import LoginPage from './pages/LoginPage';
+import SignupPage from './pages/SignupPage';
 
 export default function App() {
-  const [status, setStatus] = useState('확인중...');
-
-  useEffect(() => {
-    api.get('/health')
-    .then((res) =>
-    setStatus(res.data.status))
-    .catch(() => setStatus('연결 실패'));
-  }, []);
-
-  return <h1>서버상태: {status}</h1>
+  return (
+    <>
+      <Header />
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/signup" element={<SignupPage />} />
+      </Routes>
+    </>
+  );
 }

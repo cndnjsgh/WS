@@ -7,7 +7,7 @@ import { UserAuth } from '../users/user-auth.entity';
 import { User } from '../users/user.entity';
 import { JwtModule } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
-import { config } from 'dotenv';
+import { JwtAuthGuard } from './jwt-auth.guard';
 
 @Module({
   imports: [

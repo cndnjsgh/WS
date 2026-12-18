@@ -1,13 +1,14 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { createHash, randomBytes } from 'crypto';
-import type { Response } from 'express';
+import type { Response, Request } from 'express';
 import { User } from '../users/user.entity';
 import { UserAuth } from '../users/user-auth.entity';
 import { RefreshToken } from '../users/refresh-token.entity';
+import { MeResponseDto } from './dto/me-response.dto';
 
 @Injectable()
 export class AuthService {
@@ -91,5 +92,76 @@ export class AuthService {
             maxAge: 10 * 60 * 1000,
         });
         return res.redirect('/signup');
+    }
+    private hash(token: string) {
+        return createHash('sha256').update(token).digest('hex');
+    }
+
+    private clearAuthCookies(res: Response) {
+        res.clearCookie('access_token');
+        res.clearCookie('refresh_token', { path: '/api/auth' });
+    }
+
+    async refresh(req: Request, res: Response): Promise<void> {
+        const token = req.cookies?.['refresh_token'];
+        if (!token) throw new UnauthorizedException();
+
+        const saved = await this.refreshRepo.findOneBy({ tokenHash: this.hash(token) });
+        if (!saved || saved.expiresAt < new Date()) {
+            if (saved) await this.refreshRepo.delete(saved.id);
+            this.clearAuthCookies(res);
+            throw new UnauthorizedException();
+        }
+
+        await this.refreshRepo.delete(saved.id);
+        const user = await this.userRepo.findOneBy({ id: saved.userId });
+        if (!user || user.deletedAt) {
+            this.clearAuthCookies(res);
+            throw new UnauthorizedException();
+        }
+        await this.issueTokens(res, user.id);
+    }
+
+    async logout(req: Request, res: Response): Promise<void> {
+        const token = req.cookies?.['refresh_token'];
+        if (token) await this.refreshRepo.delete({ tokenHash: this.hash(token) });
+        this.clearAuthCookies(res);
+    }
+
+    async signup(req: Request, res: Response, nickname: string): Promise<MeResponseDto> {
+        const token = req.cookies?.['signup_token'];
+        if (!token) throw new UnauthorizedException('가입 시간이 지났어요. 다시 로그인해주세요');
+
+        let payload: { purpose: string; provider: 'GOOGLE' | 'KAKAO'; providerUserId: string; email: string | null };
+        try {
+            payload = await this.jwt.verifyAsync(token);
+        } catch {
+            throw new UnauthorizedException('가입 시간이 지났어요. 다시 로그인해주세요');
+        }
+        if (payload.purpose !== 'signup') throw new UnauthorizedException();
+
+        if (payload.email) {
+            const dup = await this.userRepo
+                .createQueryBuilder('u')
+                .where('lower(u.email) = lower(:email)', { email: payload.email })
+                .andWhere('u.deletedAt IS NULL')
+                .getExists();
+            if (dup) throw new ConflictException('이미 이 이메일로 가입된 계정이 있어요. 기존 방식으로 로그인한 뒤 연결하세요');
+        }
+
+        const user = await this.dataSource.transaction(async (m) => {
+            const saved = await m.save(User, { nickname, email: payload.email, role: 'USER' });
+            await m.insert(UserAuth, {
+                userId: saved.id,
+                provider: payload.provider,
+                providerUserId: payload.providerUserId,
+                lastLoginAt: new Date(),
+            });
+            return saved;
+        });
+
+        res.clearCookie('signup_token');
+        await this.issueTokens(res, user.id);
+        return MeResponseDto.from(user);
     }
 }
