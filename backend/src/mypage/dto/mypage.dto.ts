@@ -5,7 +5,7 @@ export class MySummaryDto {
   bookmarkCount: number;
   postCount: number;
   commentCount: number;
-  receivedLikes: number; // 내 글이 받은 좋아요 합계
+  receivedLikes: number;
 }
 
 export class MyPostDto {
@@ -22,7 +22,7 @@ export class MyCommentDto {
   content: string;
   edited: boolean;
   createdAt: Date;
-  target: 'post' | 'info'; // 게시판 글에 단 댓글인지, 뉴스에 단 댓글인지
+  target: 'post' | 'info';
   postId: string;
   postTitle: string;
 }

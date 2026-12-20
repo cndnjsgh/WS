@@ -4,12 +4,11 @@ const RATE = /(\d+(?:\.\d+)?)\s*%\s*p?/i;
 
 export function parsePreferences(text: string | null | undefined): PreferenceItem[] {
   if (!text) return [];
-  // 줄바꿈, ①②, "1. " "2) " 같은 번호에서 나누기
   const parts = text.replace(/\r/g, '').split(/\n|(?=[①-⑳])|(?=(?:^|\s)\d{1,2}[.)]\s)/);
 
   const items: PreferenceItem[] = [];
   for (const part of parts) {
-    if (/최고|최대|합계|총\s?우대/.test(part)) continue; // "최고 우대금리 연 1.0%p" 같은 요약 줄은 건너뛰기
+    if (/최고|최대|합계|총\s?우대/.test(part)) continue;
     const m = part.match(RATE);
     if (!m || m.index === undefined) continue;
     const rate = Number(m[1]);

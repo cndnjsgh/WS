@@ -13,7 +13,7 @@ export class BookmarkItemDto {
   name: string;
   isActive: boolean;
   bookmarkedAt: Date;
-  topRate: number | null; // 12개월 최고 금리
+  topRate: number | null;
 
   static from(r: BookmarkRow): BookmarkItemDto {
     return {

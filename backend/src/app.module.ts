@@ -31,7 +31,6 @@ import { MypageModule } from './mypage/mypage.module';
       }),
     }),
     ScheduleModule.forRoot(),
-    // 모든 API에 기본 제한: 1분에 60번 (넘으면 429)
     ThrottlerModule.forRoot({
       throttlers: [{ ttl: 60_000, limit: 60 }],
       errorMessage: '요청이 너무 많아요. 잠시 후 다시 시도해주세요',

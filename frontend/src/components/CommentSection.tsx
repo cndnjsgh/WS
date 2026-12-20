@@ -31,7 +31,6 @@ export function CommentSection({ target, postId }: Props) {
     load().catch((err) => setError(errorMessage(err, '댓글을 불러오지 못했어요')));
   }, [load]);
 
-  // 등록·수정·삭제 공통: 처리 중 버튼 잠그고, 끝나면 목록 다시 불러오기
   const run = async (action: () => Promise<unknown>) => {
     setBusy(true);
     setError('');

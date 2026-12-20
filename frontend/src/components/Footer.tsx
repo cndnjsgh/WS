@@ -1,4 +1,3 @@
-// 금융 정보를 다루는 서비스라 데이터 출처와 "참고용" 안내를 모든 화면 아래에 둠
 export function Footer() {
   return (
     <footer className="border-t border-brand-100 bg-white">

@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 
 type Props = { title: string; desc: string; label?: string; children?: ReactNode };
 
-// 하늘색 "적금 추천 받기" 유도 카드. 가운데에 큰 숫자 같은 내용을 넣을 수 있게 children을 받음
 export function CtaCard({ title, desc, label = '적금 추천 받기', children }: Props) {
   return (
     <section className="rounded-2xl bg-brand-500 p-6 text-white">

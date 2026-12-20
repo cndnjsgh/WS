@@ -45,7 +45,6 @@ export class KakaoProvider implements OAuthProvider {
     const account = me.kakao_account ?? {};
     return {
       id: String(me.id),
-      // 인증되고 유효한 이메일만 사용
       email: account.is_email_verified && account.is_email_valid !== false ? (account.email ?? null) : null,
       accessToken: access_token,
     };
@@ -58,7 +57,6 @@ export class KakaoProvider implements OAuthProvider {
     });
   }
 
-  // 토큰 없이 어드민 키로 연결 끊기 (연결 해제·탈퇴 때 사용). 실패해도 우리 쪽 처리는 계속
   async unlinkByAdmin(kakaoUserId: string) {
     const res = await fetch('https://kapi.kakao.com/v1/user/unlink', {
       method: 'POST',

@@ -55,7 +55,6 @@ export class LikesService {
     return LikeStatusDto.from(row);
   }
 
-  // 저장된 like_count와 실제 좋아요 수가 다른 글 (게시글·정보글 모두)
   async mismatches(): Promise<LikeMismatchDto[]> {
     return this.ds.query(
       `SELECT 'user' AS target, p.id::text AS "postId", p.like_count AS "likeCount", COUNT(l.id)::int AS actual

@@ -153,7 +153,6 @@ export class AuthService {
     return MeResponseDto.from(user);
   }
 
-  // 소셜 콜백은 가드를 쓸 수 없어서 access_token 쿠키로 직접 현재 회원을 찾음
   async currentUser(req: Request): Promise<User | null> {
     const token = req.cookies?.['access_token'];
     if (!token) return null;
@@ -166,7 +165,6 @@ export class AuthService {
     }
   }
 
-  // 8-3 계정 연결: 연결할 회원은 쿠키로만 확인 (URL 값은 믿지 않음)
   async link(req: Request, res: Response, provider: ProviderName, profile: { id: string }) {
     const me = await this.currentUser(req);
     if (!me) return res.redirect('/login');
@@ -174,7 +172,7 @@ export class AuthService {
     const linked = `/me/accounts?linked=${provider.toLowerCase()}`;
     const owner = await this.authRepo.findOneBy({ provider, providerUserId: profile.id });
     if (owner && owner.userId !== me.id) return res.redirect('/me/accounts?error=already_linked');
-    if (owner) return res.redirect(linked); // 이미 내 계정에 연결됨
+    if (owner) return res.redirect(linked);
 
     const hasProvider = await this.authRepo.existsBy({ userId: me.id, provider });
     if (hasProvider) return res.redirect('/me/accounts?error=provider_exists');
@@ -188,7 +186,6 @@ export class AuthService {
     return rows.map((a) => LinkedAuthDto.from(a));
   }
 
-  // 8-4 연결 해제
   async unlink(userId: string, provider: 'google' | 'kakao'): Promise<void> {
     const name = provider.toUpperCase() as ProviderName;
     const auths = await this.authRepo.findBy({ userId });
@@ -196,28 +193,23 @@ export class AuthService {
     if (!target) throw new NotFoundException('연결되지 않은 계정이에요');
     if (auths.length < 2) throw new BadRequestException('마지막 로그인 수단은 해제할 수 없어요');
 
-    // 카카오는 어드민 키로 카카오 쪽 연결도 끊기 (구글은 저장한 토큰이 없어 생략)
     if (name === 'KAKAO') await this.kakao.unlinkByAdmin(target.providerUserId);
     await this.authRepo.delete(target.id);
   }
 
-  // 8-5 탈퇴: 연결된 소셜 중 하나로 재인증한 뒤에만 진행
   async withdraw(req: Request, res: Response, provider: OAuthProvider, profile: OAuthProfile) {
     const me = await this.currentUser(req);
     if (!me) return res.redirect('/login');
 
-    // 재인증한 소셜 계정이 지금 로그인한 회원의 것인지 확인
     const auths = await this.authRepo.findBy({ userId: me.id });
     const reauthed = auths.find((a) => a.provider === provider.name && a.providerUserId === profile.id);
     if (!reauthed) return res.redirect('/me/withdraw?error=reauth_mismatch');
 
-    // 1. 소셜 연결 끊기 먼저: 재인증한 소셜은 방금 받은 토큰으로, 나머지 카카오는 어드민 키로
     await provider.unlink(profile.accessToken);
     for (const a of auths) {
       if (a.id !== reauthed.id && a.provider === 'KAKAO') await this.kakao.unlinkByAdmin(a.providerUserId);
     }
 
-    // 2. DB 정리는 한 트랜잭션으로 (글·댓글은 남기고 "(탈퇴한 회원)"으로 표시)
     await this.dataSource.transaction(async (m) => {
       await m.update(User, me.id, { nickname: null, email: null, deletedAt: new Date() });
       await m.delete(UserAuth, { userId: me.id });

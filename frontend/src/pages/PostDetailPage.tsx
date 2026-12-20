@@ -52,7 +52,6 @@ export default function PostDetailPage() {
       .get<PostLink[]>('/posts/popular')
       .then((res) => setPopular(res.data))
       .catch(() => setPopular([]));
-    // 오른쪽 카드: 월 30만 원 12개월 수령액 1위
     api
       .get<RecommendResponse>('/savings/recommend', { params: { monthly: 300000, term: 12 } })
       .then((res) => {
@@ -76,7 +75,6 @@ export default function PostDetailPage() {
   };
 
   if (error && error.id === id) return <ErrorMessage>{error.text}</ErrorMessage>;
-  // 다른 글로 이동했으면 새 글이 올 때까지 로딩 표시
   if (!post || post.id !== id) return <Loading />;
 
   return (

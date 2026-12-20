@@ -5,7 +5,6 @@ import { RecommendItemDto, RecommendResponseDto, RecommendRow } from '../dto/rec
 
 type Sorter = (a: RecommendItemDto, b: RecommendItemDto) => number;
 
-// 값이 같으면 세후 이자가 많은 쪽이 위로
 const SORTERS: Record<RecommendSort, Sorter> = {
   total: (a, b) => b.afterTaxInterest - a.afterTaxInterest,
   base: (a, b) => b.baseRate - a.baseRate || b.afterTaxInterest - a.afterTaxInterest,

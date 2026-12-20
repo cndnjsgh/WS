@@ -38,7 +38,6 @@ export default function InfoListPage() {
     };
   }, [sort, page]);
 
-  // 추천 뉴스는 목록 API를 sort=popular로 불러서 앞의 3개만
   useEffect(() => {
     api
       .get<Page<InfoPost>>('/info-posts', { params: { sort: 'popular', page: 1 } })

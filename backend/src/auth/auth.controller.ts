@@ -39,7 +39,6 @@ export class AuthController {
     this.providers = { google, kakao };
   }
 
-  // 주의: GET 'me'는 GET ':provider'보다 위에 있어야 함 ('me'가 provider로 잡히지 않게)
   @UseGuards(JwtAuthGuard)
   @Get('me')
   me(@CurrentUser() me: User): MeResponseDto {
@@ -68,7 +67,6 @@ export class AuthController {
     return this.auth.logout(req, res);
   }
 
-  // 소셜 로그인 시작 (구글·카카오 공통). purpose: login(기본) / link(계정 연결) / withdraw(탈퇴 재인증)
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @Get(':provider')
   async start(
@@ -77,7 +75,6 @@ export class AuthController {
     @Req() req: Request,
     @Res() res: Response,
   ) {
-    // 연결·탈퇴는 로그인한 상태에서만
     if (purpose !== 'login' && !(await this.auth.currentUser(req))) return res.redirect('/login');
 
     const state = randomBytes(16).toString('hex');
@@ -96,7 +93,6 @@ export class AuthController {
     res.clearCookie('oauth_state');
     if (!savedState || savedState !== q.state) throw new UnauthorizedException('잘못된 로그인 요청이에요');
 
-    // 소셜 화면에서 취소: 로그인이면 로그인 화면으로, 연결·탈퇴면 마이페이지로
     if (q.error || !q.code) {
       const back = { link: '/me/accounts', withdraw: '/me/withdraw' }[purpose as 'link' | 'withdraw'] ?? '/login';
       return res.redirect(`${back}?error=cancelled`);

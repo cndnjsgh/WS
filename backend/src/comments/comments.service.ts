@@ -12,7 +12,6 @@ export type CommentTarget = 'user' | 'info';
 export class CommentsService {
   constructor(@InjectRepository(Comment) private repo: Repository<Comment>) {}
 
-  // 게시글 댓글이면 user_post_id, 정보글 댓글이면 info_post_id
   private where(target: CommentTarget, postId: string): { userPostId?: string; infoPostId?: string } {
     return target === 'user' ? { userPostId: postId } : { infoPostId: postId };
   }

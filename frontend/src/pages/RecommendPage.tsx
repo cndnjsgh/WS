@@ -12,7 +12,7 @@ const RSRV_TYPES = [
   { value: 'S', label: '정액적립식' },
   { value: 'F', label: '자유적립식' },
 ];
-const TERMS = [1, 3, 6, 12, 18, 24, 36]; // 18개월은 군적금(육군·해병 복무기간)
+const TERMS = [1, 3, 6, 12, 18, 24, 36];
 const FIN_GROUPS = [
   { value: '020000', label: '1금융권 (은행)' },
   { value: '030300', label: '2금융권 (저축은행)' },
@@ -25,7 +25,7 @@ const SORTS = [
 ] as const;
 type Sort = (typeof SORTS)[number]['value'];
 
-const PAGE_SIZE = 10; // 추천 카드는 한 페이지에 10개씩
+const PAGE_SIZE = 10;
 
 const won = (n: number) => Math.round(n).toLocaleString('ko-KR');
 const dot = (d: string) => d.replace(/-/g, '.');
@@ -52,7 +52,6 @@ export default function RecommendPage() {
   const [page, setPage] = useState(1);
   const listTopRef = useRef<HTMLDivElement>(null);
 
-  // 조건이 바뀌고 0.3초 동안 더 안 바뀌면 요청 (금액을 치는 동안 요청이 몰리지 않게)
   useEffect(() => {
     let cancelled = false;
     const timer = setTimeout(async () => {
@@ -69,7 +68,7 @@ export default function RecommendPage() {
         });
         if (!cancelled) {
           setResult(data);
-          setPage(1); // 조건이 바뀌어 새 결과가 오면 1페이지부터
+          setPage(1);
           setError('');
         }
       } catch {
@@ -102,13 +101,12 @@ export default function RecommendPage() {
     setMonthly(300000);
     setAmountError('');
     setSort('total');
-    setResetKey((k) => k + 1); // 카드에 눌러둔 우대조건도 초기화
+    setResetKey((k) => k + 1);
     setPage(1);
   };
 
   const totalPages = result ? Math.ceil(result.items.length / PAGE_SIZE) : 0;
 
-  // 페이지만 바꾸고(새로고침 없음) 결과 목록 맨 위로 부드럽게 이동
   const changePage = (n: number) => {
     setPage(n);
     listTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -234,7 +232,6 @@ export default function RecommendPage() {
       {result && result.items.length === 0 && <Empty>조건에 맞는 적금이 없어요</Empty>}
       {result && result.items.length > 0 && (
         <>
-          {/* 다른 페이지 카드는 숨기기만 해서, 페이지를 오가도 눌러둔 우대조건이 유지됨 */}
           <div className="space-y-3">
             {result.items.map((item, i) => (
               <div key={`${resetKey}-${item.productId}`} className={Math.floor(i / PAGE_SIZE) + 1 === page ? '' : 'hidden'}>
@@ -279,15 +276,15 @@ function CheckOption({ label, checked, round = false, onClick }: { label: string
 }
 
 function ResultCard({ item, monthly, term }: { item: RecommendItem; monthly: number; term: number }) {
-  const [checked, setChecked] = useState<number[]>([]); // 누른 우대조건 번호
-  const [allPref, setAllPref] = useState(false); // 분석 실패한 상품의 "모두 충족" 버튼
+  const [checked, setChecked] = useState<number[]>([]);
+  const [allPref, setAllPref] = useState(false);
 
   const bonus = item.preferences.length
     ? checked.reduce((sum, i) => sum + item.preferences[i].rate, 0)
     : allPref
       ? item.maxRate - item.baseRate
       : 0;
-  const rate = Math.min(item.baseRate + bonus, item.maxRate); // 최고 금리를 넘지 않게
+  const rate = Math.min(item.baseRate + bonus, item.maxRate);
   const m = calcMaturity(monthly, term, rate, item.intrRateType, item.taxFree);
   const hasPref = item.preferences.length > 0 || item.maxRate > item.baseRate;
 
@@ -339,7 +336,6 @@ function ResultCard({ item, monthly, term }: { item: RecommendItem; monthly: num
             = <b className="font-medium text-brand-600">{won(m.principal + m.afterTaxInterest)}원</b>
           </span>
         </span>
-        {/* 정부 매칭지원금은 은행 이자가 아니라 만기에 정부가 따로 주므로 수령액에 넣지 않고 안내만 */}
         {item.govMatching && (
           <span className="w-full text-xs text-amber-700">
             + 정부 매칭지원금 약 {won(m.principal)}원(원금의 100%)은 만기에 따로 받아요

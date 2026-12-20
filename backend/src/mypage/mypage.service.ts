@@ -37,7 +37,6 @@ export class MypageService {
   }
 
   async comments(userId: string, { page, type }: MyCommentsQuery): Promise<PageResponseDto<MyCommentDto>> {
-    // type이 없으면 전체, post면 게시판 댓글만, info면 뉴스 댓글만 (고정 문자열이라 안전, 값은 $로만)
     const where = `c.user_id = $1
       AND ($2::text IS NULL
         OR ($2::text = 'post' AND c.user_post_id IS NOT NULL)

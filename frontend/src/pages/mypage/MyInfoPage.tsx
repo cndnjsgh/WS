@@ -6,7 +6,6 @@ import { Badge } from '../../components/ui/Badge';
 import type { BookmarkItem, LinkedAuth } from '../../types/api';
 import { PROVIDER_NAME, dateText, type MyPageContext } from './common';
 
-// 활동 요약 3칸, 연결된 계정, 최근 북마크
 export default function MyInfoPage() {
   const { summary } = useOutletContext<MyPageContext>();
   const [auths, setAuths] = useState<LinkedAuth[]>([]);

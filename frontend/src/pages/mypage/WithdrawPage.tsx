@@ -21,7 +21,6 @@ const ERRORS: Record<string, string> = {
   cancelled: '본인 확인이 취소됐어요.',
 };
 
-// 8-6의 탈퇴 모달을 페이지로. 연결된 소셜 계정 중 하나로 다시 로그인해서 본인 확인
 export default function WithdrawPage() {
   const [params, setParams] = useSearchParams();
   const [notice] = useState(() => params.get('error'));
@@ -42,7 +41,7 @@ export default function WithdrawPage() {
   const start = async (provider: string) => {
     setBusy(true);
     try {
-      await api.get('/auth/me'); // 토큰 갱신 (콜백에서 로그인이 유지되도록)
+      await api.get('/auth/me');
       window.location.assign(`/api/auth/${provider.toLowerCase()}?purpose=withdraw`);
     } catch (err) {
       setError(errorMessage(err));

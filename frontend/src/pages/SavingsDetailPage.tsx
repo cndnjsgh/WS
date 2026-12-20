@@ -34,7 +34,6 @@ export default function SavingsDetailPage() {
       .then((res) => {
         if (!active) return;
         setProduct(res.data);
-        // 12개월이 있으면 12개월, 없으면 가장 짧은 기간부터
         const terms = res.data.options.map((o) => o.saveTerm);
         if (terms.length) setTerm(terms.includes(12) ? 12 : Math.min(...terms));
       })
@@ -69,7 +68,6 @@ export default function SavingsDetailPage() {
     };
   }, [id, term]);
 
-  // 기간마다 금리가 가장 높은 옵션 하나 (정액/자유, 단리/복리 중)
   const bestByTerm = useMemo(() => {
     const map = new Map<number, SavingsOption>();
     for (const o of product?.options ?? []) {
@@ -80,7 +78,6 @@ export default function SavingsDetailPage() {
   }, [product]);
 
   if (error && error.id === id) return <ErrorMessage>{error.text}</ErrorMessage>;
-  // 다른 상품으로 이동했으면 새 상품이 올 때까지 로딩 표시
   if (!product || String(product.id) !== id) return <Loading />;
 
   const option = bestByTerm.find(([t]) => t === term)?.[1];
@@ -108,7 +105,6 @@ export default function SavingsDetailPage() {
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
       <div className="space-y-6 lg:col-span-2">
         <section className="rounded-2xl border border-brand-100 bg-white p-7">
-          {/* 휴대폰: 상품 정보 아래에 금리·북마크 / 넓은 화면: 오른쪽 */}
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
             <div className="min-w-0 flex-1">
               <p className="flex flex-wrap items-center gap-1.5 text-sm text-slate-500">
@@ -120,7 +116,6 @@ export default function SavingsDetailPage() {
               <h1 className="mt-1 text-2xl font-bold text-slate-900">{product.name}</h1>
               <p className="mt-1 text-sm text-slate-400">
                 {product.signupWay?.split(',').join(' · ') ?? '-'}
-                {/* 직접 등록한 상품은 공시 기간이 없어서 생략 */}
                 {!product.manual && ` · 공시 ${dot(product.startDay)} ~ ${product.endDay ? dot(product.endDay) : '미정'}`}
               </p>
               <p className="mt-1 text-sm text-slate-400">가입 대상 {product.signupMember ?? '-'}</p>

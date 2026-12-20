@@ -19,7 +19,6 @@ export class DbExceptionFilter implements ExceptionFilter {
     const res = host.switchToHttp().getResponse<Response>();
     const code = (exception.driverError as { code?: string }).code ?? '';
     const known = ERRORS[code];
-    // 처리 규칙이 없는 DB 오류는 원인을 찾을 수 있게 서버 로그에 남기기 (응답에는 내용을 숨김)
     if (!known) this.logger.error(`DB 오류 ${code}: ${exception.message}`, exception.stack);
     const [status, message] = known ?? [HttpStatus.INTERNAL_SERVER_ERROR, '서버 오류가 발생했어요'];
     const dto: ErrorResponseDto = { statusCode: status, message };

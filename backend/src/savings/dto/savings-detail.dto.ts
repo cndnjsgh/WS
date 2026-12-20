@@ -19,7 +19,7 @@ export class SavingsDetailDto {
   startDay: string;
   endDay: string | null;
   isActive: boolean;
-  manual: boolean; // WS가 직접 등록한 상품 (공시 아님)
+  manual: boolean;
   taxFree: boolean;
   govMatching: boolean;
   note: string | null;

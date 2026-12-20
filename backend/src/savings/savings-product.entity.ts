@@ -7,7 +7,6 @@ export class SavingsProduct {
   @PrimaryGeneratedColumn('identity', { type: 'int', generatedIdentity: 'BY DEFAULT' })
   id: number;
 
-  // 금융회사 코드: 저축은행끼리 상품 코드가 겹쳐서 (fin_co_no, fin_product_code)로 상품을 구분
   @Column({ name: 'fin_co_no', type: 'varchar', length: 20 })
   finCoNo: string;
 
@@ -47,7 +46,6 @@ export class SavingsProduct {
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 
-  // 020000 은행(1금융권), 030300 저축은행(2금융권)
   @Column({ name: 'fin_group', type: 'varchar', length: 6, default: '020000' })
   finGroup: string;
 
@@ -57,11 +55,9 @@ export class SavingsProduct {
   @Column({ type: 'jsonb', default: () => "'[]'" })
   preferences: PreferenceItem[];
 
-  // 'fss' 금감원 공시 동기화 / 'manual' 직접 등록 (동기화가 건드리지 않음)
   @Column({ type: 'varchar', length: 10, default: 'fss' })
   source: 'fss' | 'manual';
 
-  // 이 날짜까지 가입하면 비과세 (NULL이면 일반 과세)
   @Column({ name: 'tax_free_until', type: 'date', nullable: true })
   taxFreeUntil: string | null;
 

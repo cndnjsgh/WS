@@ -11,7 +11,6 @@ import { PostLinkDto } from '../posts/dto/post-link.dto';
 import { SavingsDetailDto } from './dto/savings-detail.dto';
 import { BookmarkItemDto, BookmarkRow } from './dto/bookmark-item.dto';
 
-// 목록과 개수 쿼리가 같이 쓰는 조건 (고정 문자열이라 안전, 값은 $1, $2로만)
 const FILTER = `p.is_active
   AND ($1::int IS NULL OR o.save_term = $1)
   AND ($2::text[] IS NULL OR p.bank_name = ANY($2::text[]))`;
@@ -54,7 +53,6 @@ export class SavingsService {
     );
   }
 
-  // 왼쪽 필터에 보여줄 은행 이름 전체
   async banks(): Promise<BankListDto> {
     const rows: { bankName: string }[] = await this.ds.query(
       `SELECT DISTINCT bank_name AS "bankName" FROM savings_products WHERE is_active ORDER BY bank_name`,
@@ -62,7 +60,6 @@ export class SavingsService {
     return { banks: rows.map((r) => r.bankName) };
   }
 
-  // 같은 기간에서 최고 금리가 높은 다른 적금 3개
   async similar(id: string, term: number): Promise<SavingsListItemDto[]> {
     const rows: SavingsListRow[] = await this.ds.query(
       `SELECT p.id, p.bank_name AS "bankName", p.fin_product_name AS "name",
@@ -79,11 +76,9 @@ export class SavingsService {
     return rows.map((r) => SavingsListItemDto.from(r));
   }
 
-  // 상품 이름이 들어간 게시글 (게시글과 상품을 따로 연결하지 않고 이름으로 찾기)
   async relatedPosts(id: string): Promise<PostLinkDto[]> {
     const product = await this.productRepo.findOneBy({ id: Number(id) });
     if (!product) throw new NotFoundException('없는 상품이에요');
-    // %, _는 LIKE에서 특수 문자라 글자 그대로 찾도록 앞에 \를 붙임
     const kw = `%${product.finProductName.replace(/[\\%_]/g, '\\$&')}%`;
     return this.ds.query(
       `SELECT id::text AS id, title, like_count AS "likeCount"

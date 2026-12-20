@@ -1,4 +1,3 @@
-// 백엔드 응답 DTO와 같은 모양
 export type Page<T> = {
   items: T[];
   total: number;
@@ -8,7 +7,6 @@ export type Page<T> = {
 
 export type IdResponse = { id: string };
 
-/* ---------- 게시판 ---------- */
 export type PostListItem = {
   id: string;
   title: string;
@@ -51,7 +49,6 @@ export type CommentItem = {
   createdAt: string;
 };
 
-/* ---------- 적금 ---------- */
 export type PreferenceItem = { name: string; rate: number };
 
 export type SavingsListItem = {
@@ -89,7 +86,7 @@ export type SavingsDetail = {
   startDay: string;
   endDay: string | null;
   isActive: boolean;
-  manual: boolean; // WS가 직접 등록한 상품 (공시 아님)
+  manual: boolean;
   taxFree: boolean;
   govMatching: boolean;
   note: string | null;
@@ -135,7 +132,6 @@ export type RecommendItem = {
 
 export type RecommendResponse = { items: RecommendItem[]; excludedByLimit: number };
 
-/* ---------- 뉴스 ---------- */
 export type InfoPost = {
   id: string;
   title: string;
@@ -148,7 +144,6 @@ export type InfoPost = {
   publishedAt: string;
 };
 
-/* ---------- 메인 ---------- */
 export type HomeResponse = {
   productCount: number;
   bestRates: { term: number; rate: number; productId: number; bankName: string; name: string }[];
@@ -162,7 +157,6 @@ export type HomeResponse = {
   } | null;
 };
 
-/* ---------- 마이페이지 ---------- */
 export type LinkedAuth = { provider: 'GOOGLE' | 'KAKAO' | 'NAVER'; linkedAt: string; lastLoginAt: string | null };
 
 export type MySummary = { bookmarkCount: number; postCount: number; commentCount: number; receivedLikes: number };

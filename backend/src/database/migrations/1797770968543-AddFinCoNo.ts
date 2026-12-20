@@ -1,6 +1,5 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
-// 저축은행끼리 상품 코드(fin_prdt_cd)가 겹쳐서, 금융회사 코드(fin_co_no)까지 합쳐야 상품이 하나로 정해짐
 export class AddFinCoNo1797770968543 implements MigrationInterface {
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`

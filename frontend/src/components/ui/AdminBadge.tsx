@@ -1,4 +1,3 @@
-// 관리자 이름 옆에 붙는 표시 (헤더, 게시글, 댓글에서 같이 사용)
 export function AdminBadge() {
   return (
     <span

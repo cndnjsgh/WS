@@ -22,7 +22,6 @@ export class UserPost {
   @Column({ name: 'like_count', type: 'int', insert: false, update: false })
   likeCount: number;
 
-  // 좋아요 수처럼 쿼리로만 올리므로 엔티티로 저장할 때는 건드리지 않음
   @Column({ name: 'view_count', type: 'int', insert: false, update: false })
   viewCount: number;
 

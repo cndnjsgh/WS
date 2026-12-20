@@ -43,7 +43,6 @@ export class GoogleProvider implements OAuthProvider {
     };
   }
 
-  // 구글 쪽 앱 연결 끊기 (방금 받은 토큰이 있을 때만 가능)
   async unlink(accessToken: string) {
     await fetch('https://oauth2.googleapis.com/revoke', {
       method: 'POST',

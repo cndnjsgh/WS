@@ -6,7 +6,6 @@ import { POPULAR_POSTS_SQL } from '../posts/posts.service';
 import { PostLinkDto } from '../posts/dto/post-link.dto';
 import { BestRateDto, HomeBookmarkDto, HomeNewsDto, HomeResponseDto, NewProductDto } from './dto/home-response.dto';
 
-// 기간마다 최고 금리 상품 하나씩
 const BEST_RATES_SQL = `
   SELECT DISTINCT ON (o.save_term)
          o.save_term AS term, COALESCE(o.max_rate, o.base_rate)::float AS rate,
@@ -24,7 +23,6 @@ export class HomeService {
     private recommender: RecommendService,
   ) {}
 
-  // 서로 관계없는 쿼리라 Promise.all로 동시에 실행. ::int, ::float를 붙이면 숫자로 옴
   async home(userId: string | null): Promise<HomeResponseDto> {
     const top5Query = Object.assign(new RecommendSavingsQuery(), { monthly: 300000, term: 12, sort: 'total' as const });
 

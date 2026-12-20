@@ -4,7 +4,6 @@ import { SavingsOption } from './savings-option.entity';
 import { classifyTargets } from './recommend/target-classifier';
 import { parsePreferences } from './recommend/preference-parser';
 
-// 금감원 API 응답 한 줄 (필요한 필드만)
 export type FssBase = {
   fin_co_no: string;
   fin_prdt_cd: string;
@@ -29,10 +28,8 @@ export type FssOption = {
   intr_rate2?: string | number | null;
 };
 
-// '20261201' → '2026-12-01'
 const toDate = (v: string | null | undefined) => (v ? `${v.slice(0, 4)}-${v.slice(4, 6)}-${v.slice(6, 8)}` : null);
 
-// 빈 값은 0이 아니라 NULL
 const toNumeric = (v: string | number | null | undefined) => (v === null || v === undefined || v === '' ? null : String(v));
 
 export function toProduct(b: FssBase, finGroup: string): QueryDeepPartialEntity<SavingsProduct> {

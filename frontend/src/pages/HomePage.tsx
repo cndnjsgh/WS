@@ -15,10 +15,9 @@ const monthDay = (d: string) => {
 export default function HomePage() {
   const { me } = useAuth();
   const [params] = useSearchParams();
-  const withdrawn = params.get('withdrawn') === '1'; // 8-5 탈퇴 후 돌아온 경우
+  const withdrawn = params.get('withdrawn') === '1';
   const [home, setHome] = useState<HomeResponse | null>(null);
 
-  // 로그인 상태가 바뀌면 북마크 칸 때문에 다시 불러오기
   useEffect(() => {
     let active = true;
     api

@@ -45,7 +45,6 @@ export class InfoPostsService {
     return InfoPostDto.from(post, liked, comments.get(id) ?? 0);
   }
 
-  // 글 id별 댓글 수를 한 번의 쿼리로
   private async commentCounts(ids: string[]): Promise<Map<string, number>> {
     if (ids.length === 0) return new Map();
     const rows: { id: string; count: number }[] = await this.repo.query(

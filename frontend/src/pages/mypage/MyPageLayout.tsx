@@ -14,7 +14,6 @@ const MENUS: { to: string; label: string; count?: 'bookmarkCount' | 'postCount' 
   { to: '/me/accounts', label: '계정 연결' },
 ];
 
-// 왼쪽 메뉴 + 오른쪽에 각 화면. 글·댓글·북마크를 지우면 각 화면이 reloadSummary()로 개수를 다시 불러옴
 export default function MyPageLayout() {
   const { me } = useAuth();
   const [summary, setSummary] = useState<MySummary | null>(null);
@@ -37,7 +36,6 @@ export default function MyPageLayout() {
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
       <aside className="h-fit rounded-2xl border border-brand-100 bg-white p-2 lg:p-4">
-        {/* 프로필은 넓은 화면에서만 (휴대폰은 메뉴를 한 줄 탭으로) */}
         <div className="hidden items-center gap-3 px-2 pb-4 lg:flex">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-700">
             {me?.nickname.slice(0, 1)}

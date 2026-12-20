@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
 
-// 없는 주소로 들어왔을 때
 export default function NotFoundPage() {
   return (
     <div className="mx-auto mt-16 max-w-md text-center">

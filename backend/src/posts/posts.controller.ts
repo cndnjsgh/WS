@@ -25,7 +25,6 @@ export class PostsController {
     return this.posts.list(q, me?.id ?? null);
   }
 
-  // ':id'보다 위에 있어야 'popular'가 글 번호로 잡히지 않음
   @Get('popular')
   popular(): Promise<PostLinkDto[]> {
     return this.posts.popular();

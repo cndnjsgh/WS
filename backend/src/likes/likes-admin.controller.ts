@@ -9,7 +9,6 @@ import { LikesService } from './likes.service';
 export class LikesAdminController {
   constructor(private likes: LikesService) {}
 
-  // 4-5의 정합성 검사 쿼리를 관리자 API로
   @Get('likes')
   checkLikes(): Promise<LikeMismatchDto[]> {
     return this.likes.mismatches();

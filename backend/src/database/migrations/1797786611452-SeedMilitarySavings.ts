@@ -1,12 +1,5 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
-// 장병내일준비적금은 금감원 적금 공시 API에 없어서 직접 등록 (source = 'manual')
-// 기준: 2026년 12월 (병무청·은행 보도자료, 은행별 상세 조건은 각 은행 확인 필요)
-//  - 은행별 월 30만 원, 14개 취급은행 합산 월 55만 원
-//  - 기본금리: 1~12개월 미만 4.0%, 12~15개월 미만 4.5%, 15~24개월 5.0% (단리, 자유적립식)
-//  - 정부 매칭지원금: 납입 원금의 100%를 만기에 별도 지급
-//  - 비과세: 2026-12-31까지 가입분
-// 금융회사 코드를 'MANUAL'로 두어 공시 상품의 (fin_co_no, fin_product_code)와 겹치지 않게 함
 const MEMBER =
   '현역병, 상근예비역, 의무경찰·의무소방, 사회복무요원, 대체복무요원 (복무 중 1인 최대 2개 은행, 은행별 1계좌)';
 const NOTE =
@@ -19,7 +12,6 @@ type Seed = {
   way: string;
   pref: string;
   preferences: { name: string; rate: number }[];
-  // [기간, 기본금리, 최고금리]
   options: [number, number, number][];
 };
 

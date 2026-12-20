@@ -33,13 +33,11 @@ export class SavingsController {
     return this.savings.list(q, me?.id ?? null);
   }
 
-  // recommend처럼 savings/:id보다 위에
   @Get('savings/banks')
   banks(): Promise<BankListDto> {
     return this.savings.banks();
   }
 
-  // savings/:id보다 위에 있어야 'recommend'가 id로 잡히지 않음
   @Get('savings/recommend')
   recommend(@Query() q: RecommendSavingsQuery): Promise<RecommendResponseDto> {
     return this.recommender.recommend(q);

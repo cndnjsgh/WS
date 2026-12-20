@@ -13,7 +13,6 @@ import { PostListItemDto } from './dto/post-list-item.dto';
 import { PostLinkDto, PostNavDto } from './dto/post-link.dto';
 import { LikesService } from '../likes/likes.service';
 
-// 이번 주(7일) 글을 먼저, 그 안에서 좋아요 순으로 3개 (메인 페이지도 사용)
 export const POPULAR_POSTS_SQL = `
   SELECT id::text AS id, title, like_count AS "likeCount"
   FROM user_posts
@@ -35,7 +34,6 @@ export class PostsService {
       .take(20);
 
     if (q) {
-      // %, _는 LIKE에서 특수 문자라 글자 그대로 찾도록 앞에 \를 붙임
       const kw = `%${q.replace(/[\\%_]/g, '\\$&')}%`;
       qb.where('(p.title ILIKE :kw OR p.content ILIKE :kw)', { kw });
     }
@@ -57,7 +55,6 @@ export class PostsService {
   }
 
   async get(id: string, userId: string | null): Promise<PostDetailDto> {
-    // 상세를 열 때마다 조회수 +1 (없는 글이면 바뀌는 행이 없고 아래에서 404)
     await this.repo.query(`UPDATE user_posts SET view_count = view_count + 1 WHERE id = $1`, [id]);
     const post = await this.repo.findOne({ where: { id }, relations: { author: true } });
     if (!post) throw new NotFoundException('없는 글이에요');
@@ -73,7 +70,7 @@ export class PostsService {
     const post = await this.repo.findOne({ where: { id }, relations: { author: true } });
     if (!post) throw new NotFoundException('없는 글이에요');
 
-    const cols = `id::text AS id, title, like_count AS "likeCount"`; // 고정 문자열이라 안전
+    const cols = `id::text AS id, title, like_count AS "likeCount"`;
     const [prevRows, nextRows, authorOthers]: [PostLinkDto[], PostLinkDto[], PostLinkDto[]] = await Promise.all([
       this.repo.query(`SELECT ${cols} FROM user_posts WHERE id < $1 ORDER BY id DESC LIMIT 1`, [id]),
       this.repo.query(`SELECT ${cols} FROM user_posts WHERE id > $1 ORDER BY id ASC LIMIT 1`, [id]),
@@ -107,7 +104,6 @@ export class PostsService {
     await this.repo.delete(id);
   }
 
-  // 글 id별 댓글 수를 한 번의 쿼리로
   private async commentCounts(ids: string[]): Promise<Map<string, number>> {
     if (ids.length === 0) return new Map();
     const rows: { id: string; count: number }[] = await this.repo.query(

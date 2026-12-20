@@ -21,7 +21,7 @@ export class NewProductDto {
   bankName: string;
   name: string;
   startDay: string;
-  isNew: boolean; // 공시 시작 30일 이내
+  isNew: boolean;
 }
 
 export class HomeBookmarkDto {
@@ -29,7 +29,7 @@ export class HomeBookmarkDto {
   bankName: string;
   name: string;
   isActive: boolean;
-  topRate: number | null; // 12개월 최고 금리
+  topRate: number | null;
 }
 
 export class HomeResponseDto {
@@ -39,5 +39,5 @@ export class HomeResponseDto {
   news: HomeNewsDto[];
   newProducts: NewProductDto[];
   popularPosts: PostLinkDto[];
-  bookmarks: { count: number; items: HomeBookmarkDto[] } | null; // 로그인 안 했으면 null
+  bookmarks: { count: number; items: HomeBookmarkDto[] } | null;
 }

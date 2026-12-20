@@ -8,7 +8,7 @@ import { Pagination } from '../components/ui/Pagination';
 import { Empty, ErrorMessage, Loading } from '../components/ui/States';
 import type { Page, SavingsListItem } from '../types/api';
 
-const TERMS = [1, 3, 6, 12, 18, 24, 36]; // 18개월은 군적금(육군·해병 복무기간)
+const TERMS = [1, 3, 6, 12, 18, 24, 36];
 
 export default function SavingsListPage() {
   const { me } = useAuth();
@@ -23,7 +23,7 @@ export default function SavingsListPage() {
   const [allBanks, setAllBanks] = useState<string[]>([]);
   const [bankSearch, setBankSearch] = useState('');
   const [showAllBanks, setShowAllBanks] = useState(false);
-  const [bankOpen, setBankOpen] = useState(false); // 휴대폰에서 은행 목록 펼치기
+  const [bankOpen, setBankOpen] = useState(false);
   const [data, setData] = useState<Page<SavingsListItem> | null>(null);
   const [error, setError] = useState('');
 
@@ -34,7 +34,6 @@ export default function SavingsListPage() {
       .catch(() => setAllBanks([]));
   }, []);
 
-  // 로그인 상태가 바뀌면 별표(북마크) 때문에 다시 불러오기
   useEffect(() => {
     let active = true;
     api
@@ -52,7 +51,6 @@ export default function SavingsListPage() {
     };
   }, [term, banksParam, page, me?.id]);
 
-  // 조건을 바꾸면 1페이지로
   const go = (next: { term?: number; banks?: string[]; page?: number }) => {
     const p = new URLSearchParams();
     p.set('term', String(next.term ?? term));
@@ -84,14 +82,12 @@ export default function SavingsListPage() {
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
       <aside className="h-fit rounded-2xl border border-brand-100 bg-white p-5 text-sm">
         <p className="mb-2 font-semibold text-slate-900">기간</p>
-        {/* 휴대폰에서는 기간을 4칸씩 두 줄로 */}
         <div className="grid grid-cols-4 lg:grid-cols-1">
           {TERMS.map((t) => (
             <FilterCheck key={t} round label={`${t}개월`} checked={term === t} onClick={() => go({ term: t })} />
           ))}
         </div>
 
-        {/* 휴대폰에서는 은행 목록을 접어두고 버튼으로 펼치기 */}
         <button
           type="button"
           onClick={() => setBankOpen((v) => !v)}

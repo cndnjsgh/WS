@@ -50,7 +50,6 @@ export default function PostListPage() {
       .catch(() => setPopular([]));
   }, []);
 
-  // 정렬·검색을 바꾸면 1페이지로 (검색어도 주소에 남겨서 새로고침해도 유지)
   const go = (next: { sort?: string; page?: number; q?: string }) => {
     const p = new URLSearchParams();
     const kw = next.q ?? q;
@@ -73,7 +72,6 @@ export default function PostListPage() {
             <h1 className="text-2xl font-bold text-slate-900">게시판</h1>
             <p className="text-sm text-slate-400">적금과 재테크 이야기를 나눠요</p>
           </div>
-          {/* 휴대폰에서는 글쓰기를 위로 (넓은 화면은 오른쪽 사이드바) */}
           <Link
             to="/posts/new"
             className="ml-auto shrink-0 rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600 lg:hidden"

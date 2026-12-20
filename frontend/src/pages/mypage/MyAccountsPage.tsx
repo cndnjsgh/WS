@@ -9,7 +9,6 @@ import { PROVIDER_NAME, dateText } from './common';
 
 const PROVIDERS = ['GOOGLE', 'KAKAO'] as const;
 
-// 소셜 콜백이 돌려보낸 ?error=를 안내 문구로
 const ERRORS: Record<string, string> = {
   already_linked: '이미 다른 회원에게 연결된 계정이에요.',
   provider_exists: '이미 같은 종류의 계정이 연결돼 있어요.',
@@ -18,7 +17,6 @@ const ERRORS: Record<string, string> = {
 
 export default function MyAccountsPage() {
   const [params, setParams] = useSearchParams();
-  // 안내는 처음 들어왔을 때 한 번만 읽고, 주소에서는 지워서 새로고침해도 다시 안 뜨게
   const [notice] = useState(() => ({ linked: params.get('linked'), error: params.get('error') }));
   const [auths, setAuths] = useState<LinkedAuth[]>([]);
   const [error, setError] = useState('');
@@ -39,7 +37,6 @@ export default function MyAccountsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // access 토큰이 만료돼 있으면 여기서 갱신한 뒤 이동 (콜백에서 로그인이 유지되도록)
   const connect = async (provider: string) => {
     setBusy(true);
     try {
