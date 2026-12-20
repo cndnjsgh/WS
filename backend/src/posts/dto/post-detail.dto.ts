@@ -6,6 +6,7 @@ export class PostDetailDto {
   content: string;
   authorId: string;
   author: string;
+  authorIsAdmin: boolean;
   likeCount: number;
   liked: boolean;
   createdAt: Date;
@@ -18,6 +19,7 @@ export class PostDetailDto {
       content: p.content,
       authorId: p.userId,
       author: p.author?.nickname ?? '(탈퇴한 회원)',
+      authorIsAdmin: p.author?.role === 'ADMIN',
       likeCount: p.likeCount,
       liked,
       createdAt: p.createdAt,

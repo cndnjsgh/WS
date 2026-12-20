@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client';
 import { errorMessage } from '../api/error-message';
 import { useAuth } from '../auth/auth-context';
+import { AdminBadge } from '../components/ui/AdminBadge';
 import { Pagination } from '../components/ui/Pagination';
 import { Empty, ErrorMessage, Loading } from '../components/ui/States';
 import { Tabs } from '../components/ui/Tabs';
@@ -72,8 +73,10 @@ export default function PostListPage() {
                 <Link to={`/posts/${p.id}`} className="flex items-center gap-4 px-5 py-4 hover:bg-brand-50">
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium text-slate-900">{p.title}</p>
-                    <p className="mt-1 text-xs text-slate-500">
-                      {p.author} · {new Date(p.createdAt).toLocaleDateString('ko-KR')}
+                    <p className="mt-1 flex items-center gap-1 text-xs text-slate-500">
+                      {p.author}
+                      {p.authorIsAdmin && <AdminBadge />}
+                      <span>· {new Date(p.createdAt).toLocaleDateString('ko-KR')}</span>
                     </p>
                   </div>
                   <span className={`text-sm ${p.liked ? 'text-brand-600' : 'text-slate-400'}`}>♥ {p.likeCount}</span>

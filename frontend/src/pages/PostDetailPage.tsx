@@ -5,6 +5,7 @@ import { errorStatus } from '../api/error-message';
 import { useAuth } from '../auth/auth-context';
 import { CommentSection } from '../components/CommentSection';
 import { LikeButton } from '../components/LikeButton';
+import { AdminBadge } from '../components/ui/AdminBadge';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { ErrorMessage, Loading } from '../components/ui/States';
@@ -56,9 +57,13 @@ export default function PostDetailPage() {
     <div>
       <Card>
         <h1 className="text-2xl font-bold text-slate-900">{post.title}</h1>
-        <p className="mt-2 text-sm text-slate-500">
-          {post.author} · {new Date(post.createdAt).toLocaleString('ko-KR')}
-          {post.updatedAt && ' (수정됨)'}
+        <p className="mt-2 flex flex-wrap items-center gap-1 text-sm text-slate-500">
+          {post.author}
+          {post.authorIsAdmin && <AdminBadge />}
+          <span>
+            · {new Date(post.createdAt).toLocaleString('ko-KR')}
+            {post.updatedAt && ' (수정됨)'}
+          </span>
         </p>
         <div className="mt-6 whitespace-pre-wrap leading-7 text-slate-800">{post.content}</div>
         <div className="mt-8 flex items-center justify-between border-t border-brand-100 pt-4">

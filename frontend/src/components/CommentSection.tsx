@@ -4,6 +4,7 @@ import { api } from '../api/client';
 import { errorMessage, errorStatus } from '../api/error-message';
 import { useAuth } from '../auth/auth-context';
 import type { CommentItem } from '../types/api';
+import { AdminBadge } from './ui/AdminBadge';
 import { Button } from './ui/Button';
 import { Card } from './ui/Card';
 import { Input } from './ui/Input';
@@ -95,6 +96,7 @@ export function CommentSection({ target, postId }: Props) {
           <li key={c.id} className="py-4">
             <div className="flex items-center gap-2 text-sm">
               <span className="font-medium text-slate-900">{c.author}</span>
+              {c.authorIsAdmin && <AdminBadge />}
               <span className="text-xs text-slate-400">
                 {new Date(c.createdAt).toLocaleString('ko-KR')}
                 {c.edited && ' (수정됨)'}

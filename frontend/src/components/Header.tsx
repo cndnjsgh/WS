@@ -1,5 +1,6 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/auth-context';
+import { AdminBadge } from './ui/AdminBadge';
 import { Button } from './ui/Button';
 
 const menus: { to: string; label: string }[] = [
@@ -42,7 +43,10 @@ export function Header() {
                 <NavLink to="/me/bookmarks" className={linkClass}>
                   내 북마크
                 </NavLink>
-                <span className="hidden text-sm font-medium text-slate-700 sm:inline">{me.nickname}님</span>
+                <span className="flex items-center gap-1.5">
+                  <span className="hidden text-sm font-medium text-slate-700 sm:inline">{me.nickname}님</span>
+                  {me.role === 'ADMIN' && <AdminBadge />}
+                </span>
                 <Button variant="ghost" onClick={onLogout}>
                   로그아웃
                 </Button>

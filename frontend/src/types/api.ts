@@ -9,6 +9,7 @@ export type PostListItem = {
   id: string;
   title: string;
   author: string;
+  authorIsAdmin: boolean;
   likeCount: number;
   liked: boolean;
   createdAt: string;
@@ -20,6 +21,7 @@ export type PostDetail = {
   content: string;
   authorId: string;
   author: string;
+  authorIsAdmin: boolean;
   likeCount: number;
   liked: boolean;
   createdAt: string;
@@ -35,6 +37,7 @@ export type CommentItem = {
   content: string;
   authorId: string;
   author: string;
+  authorIsAdmin: boolean;
   edited: boolean;
   createdAt: string;
 };
