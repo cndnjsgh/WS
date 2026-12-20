@@ -38,3 +38,33 @@ export type CommentItem = {
   edited: boolean;
   createdAt: string;
 };
+
+export type SavingsListItem = { id: number; bankName: string; name: string; topRate: number | null };
+
+export type SavingsOption = {
+  saveTerm: number;
+  rsrvType: string;
+  rsrvTypeName: string;
+  intrRateType: string;
+  intrRateTypeName: string;
+  baseRate: number | null;
+  maxRate: number | null;
+};
+
+export type SavingsDetail = {
+  id: number;
+  bankName: string;
+  name: string;
+  signupWay: string | null;
+  signupEligibility: string;
+  signupMember: string | null;
+  preferentialCondition: string | null;
+  maxLimit: number | null;
+  startDay: string;
+  endDay: string | null;
+  isActive: boolean;
+  bookmarked: boolean;
+  options: SavingsOption[];
+};
+
+export type BookmarkItem = { productId: number; bankName: string; name: string; isActive: boolean; bookmarkedAt: string };

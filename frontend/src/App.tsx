@@ -7,6 +7,9 @@ import SignupPage from './pages/SignupPage';
 import PostListPage from './pages/PostListPage';
 import PostDetailPage from './pages/PostDetailPage';
 import PostFormPage from './pages/PostFormPage';
+import SavingsListPage from './pages/SavingsListPage';
+import SavingsDetailPage from './pages/SavingsDetailPage';
+import MyBookmarksPage from './pages/MyBookmarksPage';
 
 export default function App() {
   return (
@@ -19,6 +22,9 @@ export default function App() {
         <Route path="/posts/new" element={<ProtectedRoute><PostFormPage /></ProtectedRoute>} />
         <Route path="/posts/:id" element={<PostDetailPage />} />
         <Route path="/posts/:id/edit" element={<ProtectedRoute><PostFormPage /></ProtectedRoute>} />
+        <Route path="/savings" element={<SavingsListPage />} />
+        <Route path="/savings/:id" element={<SavingsDetailPage />} />
+        <Route path="/me/bookmarks" element={<ProtectedRoute><MyBookmarksPage /></ProtectedRoute>} />
       </Route>
     </Routes>
   );

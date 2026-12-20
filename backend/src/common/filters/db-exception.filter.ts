@@ -8,6 +8,7 @@ const ERRORS: Record<string, [number, string]> = {
   '23503': [HttpStatus.CONFLICT, '연결된 데이터가 없거나 남아 있어요'],
   '23514': [HttpStatus.BAD_REQUEST, '허용되지 않는 값이에요'],
   '22P02': [HttpStatus.BAD_REQUEST, '잘못된 형식의 값이에요'],
+  '22003': [HttpStatus.BAD_REQUEST, '허용 범위를 벗어난 값이에요'],
 };
 
 @Catch(QueryFailedError)

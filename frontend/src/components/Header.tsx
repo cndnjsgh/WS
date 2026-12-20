@@ -2,7 +2,10 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/auth-context';
 import { Button } from './ui/Button';
 
-const menus: { to: string; label: string }[] = [{ to: '/posts', label: '게시판' }];
+const menus: { to: string; label: string }[] = [
+  { to: '/posts', label: '게시판' },
+  { to: '/savings', label: '적금' },
+];
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   `whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
@@ -35,7 +38,10 @@ export function Header() {
           {!loading &&
             (me ? (
               <>
-                <span className="text-sm font-medium text-slate-700">{me.nickname}님</span>
+                <NavLink to="/me/bookmarks" className={linkClass}>
+                  내 북마크
+                </NavLink>
+                <span className="hidden text-sm font-medium text-slate-700 sm:inline">{me.nickname}님</span>
                 <Button variant="ghost" onClick={onLogout}>
                   로그아웃
                 </Button>
