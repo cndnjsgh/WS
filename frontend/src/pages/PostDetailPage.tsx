@@ -4,6 +4,9 @@ import { api } from '../api/client';
 import { errorStatus } from '../api/error-message';
 import { useAuth } from '../auth/auth-context';
 import { LikeButton } from '../components/LikeButton';
+import { Button } from '../components/ui/Button';
+import { Card } from '../components/ui/Card';
+import { ErrorMessage, Loading } from '../components/ui/States';
 import type { PostDetail } from '../types/api';
 import { postErrorMessage } from './post-errors';
 
@@ -32,7 +35,7 @@ export default function PostDetailPage() {
     };
   }, [id]);
 
-  const remove = async () => {
+  const onDelete = async () => {
     if (!post || !confirm('글을 삭제할까요?')) return;
     setDeleting(true);
     try {
@@ -45,29 +48,35 @@ export default function PostDetailPage() {
     }
   };
 
-  if (error) return <p>{error}</p>;
-  if (!post) return null;
-
-  const isOwner = me?.id === post.authorId;
+  if (error) return <ErrorMessage>{error}</ErrorMessage>;
+  if (!post) return <Loading />;
 
   return (
-    <article>
-      <h1>{post.title}</h1>
-      <p>
-        {post.author} · {new Date(post.createdAt).toLocaleString('ko-KR')}
-        {post.updatedAt && ' (수정됨)'}
-      </p>
-      <div style={{ whiteSpace: 'pre-wrap' }}>{post.content}</div>
-      <LikeButton key={post.id} postId={post.id} liked={post.liked} likeCount={post.likeCount} />
-      {isOwner && (
-        <div>
-          <Link to={`/posts/${post.id}/edit`}>수정</Link>
-          <button type="button" onClick={remove} disabled={deleting}>
-            삭제
-          </button>
+    <div>
+      <Card>
+        <h1 className="text-2xl font-bold text-slate-900">{post.title}</h1>
+        <p className="mt-2 text-sm text-slate-500">
+          {post.author} · {new Date(post.createdAt).toLocaleString('ko-KR')}
+          {post.updatedAt && ' (수정됨)'}
+        </p>
+        <div className="mt-6 whitespace-pre-wrap leading-7 text-slate-800">{post.content}</div>
+        <div className="mt-8 flex items-center justify-between border-t border-brand-100 pt-4">
+          <LikeButton key={post.id} postId={post.id} liked={post.liked} likeCount={post.likeCount} />
+          {me?.id === post.authorId && (
+            <div className="flex gap-2">
+              <Button variant="secondary" onClick={() => navigate(`/posts/${post.id}/edit`)}>
+                수정
+              </Button>
+              <Button variant="danger" onClick={onDelete} disabled={deleting}>
+                삭제
+              </Button>
+            </div>
+          )}
         </div>
-      )}
-      <Link to="/posts">목록으로</Link>
-    </article>
+      </Card>
+      <Link to="/posts" className="mt-4 inline-block text-sm text-brand-600 hover:underline">
+        ← 목록으로
+      </Link>
+    </div>
   );
 }

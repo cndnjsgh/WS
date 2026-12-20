@@ -3,6 +3,10 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/client';
 import { errorStatus } from '../api/error-message';
 import { useAuth } from '../auth/auth-context';
+import { Button } from '../components/ui/Button';
+import { Card } from '../components/ui/Card';
+import { Input, Textarea } from '../components/ui/Input';
+import { ErrorMessage, Loading } from '../components/ui/States';
 import type { IdResponse, PostDetail } from '../types/api';
 import { postErrorMessage } from './post-errors';
 
@@ -15,7 +19,7 @@ export default function PostFormPage() {
   const [content, setContent] = useState('');
   const [loaded, setLoaded] = useState(!isEdit);
   const [error, setError] = useState('');
-  const [submitting, setSubmitting] = useState(false);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (!isEdit) return;
@@ -42,7 +46,7 @@ export default function PostFormPage() {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    setSubmitting(true);
+    setBusy(true);
     setError('');
     try {
       if (isEdit) {
@@ -55,31 +59,34 @@ export default function PostFormPage() {
     } catch (err) {
       if (errorStatus(err) === 401) return navigate('/login');
       setError(postErrorMessage(err));
-      setSubmitting(false);
+      setBusy(false);
     }
   };
 
-  if (!loaded) return error ? <p>{error}</p> : null;
+  if (!loaded) return error ? <ErrorMessage>{error}</ErrorMessage> : <Loading />;
 
   return (
-    <form onSubmit={submit}>
-      <h1>{isEdit ? '글 수정' : '글쓰기'}</h1>
-      <div>
-        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="제목" maxLength={255} />
-      </div>
-      <div>
-        <textarea
+    <Card>
+      <h1 className="mb-4 text-xl font-bold text-slate-900">{isEdit ? '글 수정' : '글쓰기'}</h1>
+      <form onSubmit={submit} className="space-y-4">
+        <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="제목" maxLength={255} />
+        <Textarea
           value={content}
           onChange={(e) => setContent(e.target.value)}
-          placeholder="내용"
+          placeholder="내용을 입력하세요"
           maxLength={10000}
-          rows={15}
+          rows={14}
         />
-      </div>
-      <button type="submit" disabled={submitting || !title.trim() || !content.trim()}>
-        {isEdit ? '수정' : '등록'}
-      </button>
-      {error && <p>{error}</p>}
-    </form>
+        {error && <ErrorMessage>{error}</ErrorMessage>}
+        <div className="flex justify-end gap-2">
+          <Button type="button" variant="secondary" onClick={() => navigate(-1)}>
+            취소
+          </Button>
+          <Button type="submit" disabled={busy || !title.trim() || !content.trim()}>
+            {busy ? '저장 중...' : '저장'}
+          </Button>
+        </div>
+      </form>
+    </Card>
   );
 }

@@ -31,7 +31,14 @@ export function LikeButton({ postId, liked: initLiked, likeCount: initCount, tar
   };
 
   return (
-    <button type="button" onClick={toggle} disabled={busy}>
+    <button
+      type="button"
+      onClick={toggle}
+      disabled={busy}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-sm font-medium transition-colors disabled:opacity-50 ${
+        liked ? 'border-brand-500 bg-brand-500 text-white' : 'border-brand-200 bg-white text-brand-600 hover:bg-brand-50'
+      }`}
+    >
       {liked ? '♥' : '♡'} {count}
     </button>
   );

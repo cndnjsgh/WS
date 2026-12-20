@@ -1,5 +1,5 @@
 import { Route, Routes } from 'react-router-dom';
-import Header from './components/Header';
+import { Layout } from './components/Layout';
 import { ProtectedRoute } from './auth/ProtectedRoute';
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
@@ -10,9 +10,8 @@ import PostFormPage from './pages/PostFormPage';
 
 export default function App() {
   return (
-    <>
-      <Header />
-      <Routes>
+    <Routes>
+      <Route element={<Layout />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
@@ -20,7 +19,7 @@ export default function App() {
         <Route path="/posts/new" element={<ProtectedRoute><PostFormPage /></ProtectedRoute>} />
         <Route path="/posts/:id" element={<PostDetailPage />} />
         <Route path="/posts/:id/edit" element={<ProtectedRoute><PostFormPage /></ProtectedRoute>} />
-      </Routes>
-    </>
+      </Route>
+    </Routes>
   );
 }

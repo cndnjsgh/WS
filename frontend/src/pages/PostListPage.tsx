@@ -3,12 +3,17 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client';
 import { errorMessage } from '../api/error-message';
 import { useAuth } from '../auth/auth-context';
+import { Pagination } from '../components/ui/Pagination';
+import { Empty, ErrorMessage, Loading } from '../components/ui/States';
+import { Tabs } from '../components/ui/Tabs';
 import type { Page, PostListItem } from '../types/api';
+
+type Sort = 'latest' | 'popular';
 
 export default function PostListPage() {
   const { me } = useAuth();
   const [params, setParams] = useSearchParams();
-  const sort = params.get('sort') === 'popular' ? 'popular' : 'latest';
+  const sort: Sort = params.get('sort') === 'popular' ? 'popular' : 'latest';
   const page = Math.max(1, Number(params.get('page')) || 1);
   const [data, setData] = useState<Page<PostListItem> | null>(null);
   const [error, setError] = useState('');
@@ -30,49 +35,57 @@ export default function PostListPage() {
     };
   }, [sort, page]);
 
-  const changeSort = (next: 'latest' | 'popular') => setParams({ sort: next, page: '1' });
-  const changePage = (next: number) => setParams({ sort, page: String(next) });
-
   return (
     <div>
-      <h1>게시판</h1>
-      <div>
-        <button type="button" onClick={() => changeSort('latest')} disabled={sort === 'latest'}>
-          최신순
-        </button>
-        <button type="button" onClick={() => changeSort('popular')} disabled={sort === 'popular'}>
-          추천순
-        </button>
-        {me && <Link to="/posts/new">글쓰기</Link>}
+      <div className="mb-6 flex items-center justify-between">
+        <h1 className="text-2xl font-bold text-slate-900">게시판</h1>
+        {me && (
+          <Link
+            to="/posts/new"
+            className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600"
+          >
+            글쓰기
+          </Link>
+        )}
       </div>
 
-      {error && <p>{error}</p>}
+      <Tabs
+        value={sort}
+        options={[
+          { value: 'latest', label: '최신순' },
+          { value: 'popular', label: '인기순' },
+        ]}
+        onChange={(v) => setParams({ sort: v, page: '1' })}
+      />
+
+      <div className="mt-4">
+        {error ? (
+          <ErrorMessage>{error}</ErrorMessage>
+        ) : !data ? (
+          <Loading />
+        ) : data.items.length === 0 ? (
+          <Empty>아직 글이 없어요</Empty>
+        ) : (
+          <ul className="divide-y divide-brand-100 overflow-hidden rounded-2xl border border-brand-100 bg-white">
+            {data.items.map((p) => (
+              <li key={p.id}>
+                <Link to={`/posts/${p.id}`} className="flex items-center gap-4 px-5 py-4 hover:bg-brand-50">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-medium text-slate-900">{p.title}</p>
+                    <p className="mt-1 text-xs text-slate-500">
+                      {p.author} · {new Date(p.createdAt).toLocaleDateString('ko-KR')}
+                    </p>
+                  </div>
+                  <span className={`text-sm ${p.liked ? 'text-brand-600' : 'text-slate-400'}`}>♥ {p.likeCount}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
 
       {data && (
-        <>
-          {data.items.length === 0 ? (
-            <p>아직 글이 없어요</p>
-          ) : (
-            <ul>
-              {data.items.map((post) => (
-                <li key={post.id}>
-                  <Link to={`/posts/${post.id}`}>{post.title}</Link>
-                  <span> · {post.author}</span>
-                  <span> · {post.liked ? '♥' : '♡'} {post.likeCount}</span>
-                  <span> · {new Date(post.createdAt).toLocaleDateString('ko-KR')}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-
-          <nav>
-            {Array.from({ length: data.totalPages }, (_, i) => i + 1).map((n) => (
-              <button key={n} type="button" onClick={() => changePage(n)} disabled={n === page}>
-                {n}
-              </button>
-            ))}
-          </nav>
-        </>
+        <Pagination page={page} totalPages={data.totalPages} onChange={(n) => setParams({ sort, page: String(n) })} />
       )}
     </div>
   );

@@ -1,30 +1,55 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/auth-context';
+import { Button } from './ui/Button';
 
-export default function Header() {
+const menus: { to: string; label: string }[] = [{ to: '/posts', label: '게시판' }];
+
+const linkClass = ({ isActive }: { isActive: boolean }) =>
+  `whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+    isActive ? 'bg-brand-100 text-brand-700' : 'text-slate-600 hover:bg-brand-50 hover:text-brand-700'
+  }`;
+
+export function Header() {
   const { me, loading, logout } = useAuth();
   const navigate = useNavigate();
 
-  const handleLogout = async () => {
+  const onLogout = async () => {
     await logout();
     navigate('/');
   };
 
   return (
-    <header>
-      <Link to="/">WS</Link>
-      <Link to="/posts">게시판</Link>
-      {!loading &&
-        (me ? (
-          <>
-            <span>{me.nickname}</span>
-            <button type="button" onClick={handleLogout}>
-              로그아웃
-            </button>
-          </>
-        ) : (
-          <Link to="/login">로그인</Link>
-        ))}
+    <header className="sticky top-0 z-10 border-b border-brand-100 bg-white/90 backdrop-blur">
+      <div className="mx-auto flex h-16 max-w-5xl items-center gap-4 px-4">
+        <Link to="/" className="text-xl font-extrabold tracking-tight text-brand-600">
+          WS
+        </Link>
+        <nav className="flex gap-1 overflow-x-auto">
+          {menus.map((m) => (
+            <NavLink key={m.to} to={m.to} className={linkClass}>
+              {m.label}
+            </NavLink>
+          ))}
+        </nav>
+        <div className="ml-auto flex shrink-0 items-center gap-2">
+          {!loading &&
+            (me ? (
+              <>
+                <span className="text-sm font-medium text-slate-700">{me.nickname}님</span>
+                <Button variant="ghost" onClick={onLogout}>
+                  로그아웃
+                </Button>
+              </>
+            ) : (
+              <Link
+                to="/login"
+                className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600"
+              >
+                로그인
+              </Link>
+            ))}
+        </div>
+      </div>
     </header>
   );
 }
