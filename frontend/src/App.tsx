@@ -13,6 +13,7 @@ import MyBookmarksPage from './pages/MyBookmarksPage';
 import RecommendPage from './pages/RecommendPage';
 import InfoListPage from './pages/InfoListPage';
 import InfoDetailPage from './pages/InfoDetailPage';
+import MyPage from './pages/MyPage';
 
 export default function App() {
   return (
@@ -30,6 +31,7 @@ export default function App() {
         <Route path="/savings/:id" element={<SavingsDetailPage />} />
         <Route path="/info" element={<InfoListPage />} />
         <Route path="/info/:id" element={<InfoDetailPage />} />
+        <Route path="/me" element={<ProtectedRoute><MyPage /></ProtectedRoute>} />
         <Route path="/me/bookmarks" element={<ProtectedRoute><MyBookmarksPage /></ProtectedRoute>} />
       </Route>
     </Routes>

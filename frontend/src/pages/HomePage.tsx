@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth/auth-context';
 
 const cards = [
@@ -9,9 +9,16 @@ const cards = [
 
 export default function HomePage() {
   const { me } = useAuth();
+  const [params] = useSearchParams();
+  const withdrawn = params.get('withdrawn') === '1';
 
   return (
     <div className="space-y-8">
+      {withdrawn && (
+        <p className="rounded-lg bg-brand-100 px-4 py-3 text-sm text-brand-700">
+          탈퇴가 완료됐어요. 그동안 이용해 주셔서 고마워요.
+        </p>
+      )}
       <section className="rounded-3xl bg-linear-to-br from-brand-400 to-brand-600 px-8 py-16 text-center text-white">
         <p className="text-sm font-medium text-brand-100">
           {me ? `${me.nickname}님, 환영해요` : '적금 추천 · 금융 뉴스 · 커뮤니티'}

@@ -28,6 +28,12 @@ export default function LoginPage() {
           >
             구글로 계속하기
           </a>
+          <a
+            href="/api/auth/kakao"
+            className="rounded-lg bg-[#FEE500] px-4 py-3 text-sm font-medium text-[#191919] hover:brightness-95"
+          >
+            카카오로 계속하기
+          </a>
         </div>
       </Card>
     </div>

@@ -9,17 +9,21 @@ import { JwtModule } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { JwtAuthGuard } from './jwt-auth.guard';
 import { OptionalAuthGuard } from './optional-auth.guard';
+import { MeController } from './me.controller';
+import { GoogleProvider } from './providers/google.provider';
+import { KakaoProvider } from './providers/kakao.provider';
+import { Bookmark } from '../savings/bookmark.entity';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([User, UserAuth, RefreshToken]),
+    TypeOrmModule.forFeature([User, UserAuth, RefreshToken, Bookmark]),
     JwtModule.registerAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({ secret: config.get('JWT_SECRET')}),
     }),
   ],
-  controllers: [AuthController],
-  providers: [AuthService, JwtAuthGuard, OptionalAuthGuard],
+  controllers: [AuthController, MeController],
+  providers: [AuthService, JwtAuthGuard, OptionalAuthGuard, GoogleProvider, KakaoProvider],
   exports: [JwtModule, TypeOrmModule, JwtAuthGuard, OptionalAuthGuard],
 })
 export class AuthModule {}

@@ -1,5 +1,10 @@
-import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
@@ -8,160 +13,219 @@ import type { Response, Request } from 'express';
 import { User } from '../users/user.entity';
 import { UserAuth } from '../users/user-auth.entity';
 import { RefreshToken } from '../users/refresh-token.entity';
+import { Bookmark } from '../savings/bookmark.entity';
 import { MeResponseDto } from './dto/me-response.dto';
+import { LinkedAuthDto } from './dto/linked-auth.dto';
+import { OAuthProfile, OAuthProvider } from './providers/oauth-provider';
+import { KakaoProvider } from './providers/kakao.provider';
+
+type ProviderName = 'GOOGLE' | 'KAKAO';
 
 @Injectable()
 export class AuthService {
-    constructor(
-        private config: ConfigService,
-        private jwt: JwtService,
-        private dataSource: DataSource,
-        @InjectRepository(User) private userRepo: Repository<User>,
-        @InjectRepository(UserAuth) private authRepo: Repository<UserAuth>,
-        @InjectRepository(RefreshToken) private refreshRepo: Repository<RefreshToken>,
-    ) { }
+  constructor(
+    private jwt: JwtService,
+    private dataSource: DataSource,
+    private kakao: KakaoProvider,
+    @InjectRepository(User) private userRepo: Repository<User>,
+    @InjectRepository(UserAuth) private authRepo: Repository<UserAuth>,
+    @InjectRepository(RefreshToken) private refreshRepo: Repository<RefreshToken>,
+  ) {}
 
-    async getGoogleProfile(code: string) {
-        const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: new URLSearchParams({
-                code,
-                client_id: this.config.get('GOOGLE_CLIENT_ID')!,
-                client_secret: this.config.get('GOOGLE_CLIENT_SECRET')!,
-                redirect_uri: this.config.get('GOOGLE_REDIRECT_URI')!,
-                grant_type: 'authorization_code',
-            }),
-        });
-        if (!tokenRes.ok) throw new UnauthorizedException('구글 로그인에 실패했어요');
-        const { access_token } = await tokenRes.json();
+  async issueTokens(res: Response, userId: string) {
+    const accessToken = await this.jwt.signAsync({ sub: userId }, { expiresIn: '15m' });
+    const refreshToken = randomBytes(32).toString('hex');
+    await this.refreshRepo.insert({
+      userId,
+      tokenHash: this.hash(refreshToken),
+      expiresAt: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
+    });
 
-        const meRes = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
-            headers: { Authorization: `Bearer ${access_token}` },
-        });
-        const me = await meRes.json();
-        return {
-            id: me.sub as string,
-            email: me.email_verified ? (me.email as string) : null,
-            accessToken: access_token as string,
-        };
-    }
+    const secure = process.env.NODE_ENV === 'production';
+    res.cookie('access_token', accessToken, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure,
+      maxAge: 15 * 60 * 1000,
+    });
+    res.cookie('refresh_token', refreshToken, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure,
+      path: '/api/auth',
+      maxAge: 14 * 24 * 60 * 60 * 1000,
+    });
+  }
 
-    async issueTokens(res: Response, userId: string) {
-        const accessToken = await this.jwt.signAsync({ sub: userId }, { expiresIn: '15m' });
-        const refreshToken = randomBytes(32).toString('hex');
-        await this.refreshRepo.insert({
-            userId,
-            tokenHash: createHash('sha256').update(refreshToken).digest('hex'),
-            expiresAt: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
-        });
-
-        const secure = process.env.NODE_ENV === 'production';
-        res.cookie('access_token', accessToken, {
-            httpOnly: true, sameSite: 'lax', secure, maxAge: 15 * 60 * 1000,
-        });
-        res.cookie('refresh_token', refreshToken, {
-            httpOnly: true, sameSite: 'lax', secure, path: '/api/auth', maxAge: 14 * 24 * 60 * 60 * 1000,
-        });
-    }
-
-    async loginOrSignup(
-        res: Response,
-        provider: 'GOOGLE' | 'KAKAO',
-        providerUserId: string,
-        email: string | null,
-    ) {
-        const auth = await this.authRepo.findOneBy({ provider, providerUserId });
-        if (auth) {
-            const user = await this.userRepo.findOneBy({ id: auth.userId });
-            if (user && !user.deletedAt) {
-                await this.issueTokens(res, user.id);
-                await this.authRepo.update(auth.id, { lastLoginAt: new Date() });
-                return res.redirect('/');
-            }
-        }
-
-        const signupToken = await this.jwt.signAsync(
-            { purpose: 'signup', provider, providerUserId, email },
-            { expiresIn: '10m' },
-        );
-        res.cookie('signup_token', signupToken, {
-            httpOnly: true,
-            sameSite: 'lax',
-            secure: process.env.NODE_ENV === 'production',
-            maxAge: 10 * 60 * 1000,
-        });
-        return res.redirect('/signup');
-    }
-    private hash(token: string) {
-        return createHash('sha256').update(token).digest('hex');
-    }
-
-    private clearAuthCookies(res: Response) {
-        res.clearCookie('access_token');
-        res.clearCookie('refresh_token', { path: '/api/auth' });
-    }
-
-    async refresh(req: Request, res: Response): Promise<void> {
-        const token = req.cookies?.['refresh_token'];
-        if (!token) throw new UnauthorizedException();
-
-        const saved = await this.refreshRepo.findOneBy({ tokenHash: this.hash(token) });
-        if (!saved || saved.expiresAt < new Date()) {
-            if (saved) await this.refreshRepo.delete(saved.id);
-            this.clearAuthCookies(res);
-            throw new UnauthorizedException();
-        }
-
-        await this.refreshRepo.delete(saved.id);
-        const user = await this.userRepo.findOneBy({ id: saved.userId });
-        if (!user || user.deletedAt) {
-            this.clearAuthCookies(res);
-            throw new UnauthorizedException();
-        }
+  async loginOrSignup(res: Response, provider: ProviderName, providerUserId: string, email: string | null) {
+    const auth = await this.authRepo.findOneBy({ provider, providerUserId });
+    if (auth) {
+      const user = await this.userRepo.findOneBy({ id: auth.userId });
+      if (user && !user.deletedAt) {
         await this.issueTokens(res, user.id);
+        await this.authRepo.update(auth.id, { lastLoginAt: new Date() });
+        return res.redirect('/');
+      }
     }
 
-    async logout(req: Request, res: Response): Promise<void> {
-        const token = req.cookies?.['refresh_token'];
-        if (token) await this.refreshRepo.delete({ tokenHash: this.hash(token) });
-        this.clearAuthCookies(res);
+    const signupToken = await this.jwt.signAsync(
+      { purpose: 'signup', provider, providerUserId, email },
+      { expiresIn: '10m' },
+    );
+    res.cookie('signup_token', signupToken, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      maxAge: 10 * 60 * 1000,
+    });
+    return res.redirect('/signup');
+  }
+
+  private hash(token: string) {
+    return createHash('sha256').update(token).digest('hex');
+  }
+
+  private clearAuthCookies(res: Response) {
+    res.clearCookie('access_token');
+    res.clearCookie('refresh_token', { path: '/api/auth' });
+  }
+
+  async refresh(req: Request, res: Response): Promise<void> {
+    const token = req.cookies?.['refresh_token'];
+    if (!token) throw new UnauthorizedException();
+
+    const saved = await this.refreshRepo.findOneBy({ tokenHash: this.hash(token) });
+    if (!saved || saved.expiresAt < new Date()) {
+      if (saved) await this.refreshRepo.delete(saved.id);
+      this.clearAuthCookies(res);
+      throw new UnauthorizedException();
     }
 
-    async signup(req: Request, res: Response, nickname: string): Promise<MeResponseDto> {
-        const token = req.cookies?.['signup_token'];
-        if (!token) throw new UnauthorizedException('가입 시간이 지났어요. 다시 로그인해주세요');
-
-        let payload: { purpose: string; provider: 'GOOGLE' | 'KAKAO'; providerUserId: string; email: string | null };
-        try {
-            payload = await this.jwt.verifyAsync(token);
-        } catch {
-            throw new UnauthorizedException('가입 시간이 지났어요. 다시 로그인해주세요');
-        }
-        if (payload.purpose !== 'signup') throw new UnauthorizedException();
-
-        if (payload.email) {
-            const dup = await this.userRepo
-                .createQueryBuilder('u')
-                .where('lower(u.email) = lower(:email)', { email: payload.email })
-                .andWhere('u.deletedAt IS NULL')
-                .getExists();
-            if (dup) throw new ConflictException('이미 이 이메일로 가입된 계정이 있어요. 기존 방식으로 로그인한 뒤 연결하세요');
-        }
-
-        const user = await this.dataSource.transaction(async (m) => {
-            const saved = await m.save(User, { nickname, email: payload.email, role: 'USER' });
-            await m.insert(UserAuth, {
-                userId: saved.id,
-                provider: payload.provider,
-                providerUserId: payload.providerUserId,
-                lastLoginAt: new Date(),
-            });
-            return saved;
-        });
-
-        res.clearCookie('signup_token');
-        await this.issueTokens(res, user.id);
-        return MeResponseDto.from(user);
+    await this.refreshRepo.delete(saved.id);
+    const user = await this.userRepo.findOneBy({ id: saved.userId });
+    if (!user || user.deletedAt) {
+      this.clearAuthCookies(res);
+      throw new UnauthorizedException();
     }
+    await this.issueTokens(res, user.id);
+  }
+
+  async logout(req: Request, res: Response): Promise<void> {
+    const token = req.cookies?.['refresh_token'];
+    if (token) await this.refreshRepo.delete({ tokenHash: this.hash(token) });
+    this.clearAuthCookies(res);
+  }
+
+  async signup(req: Request, res: Response, nickname: string): Promise<MeResponseDto> {
+    const token = req.cookies?.['signup_token'];
+    if (!token) throw new UnauthorizedException('가입 시간이 지났어요. 다시 로그인해주세요');
+
+    let payload: { purpose: string; provider: ProviderName; providerUserId: string; email: string | null };
+    try {
+      payload = await this.jwt.verifyAsync(token);
+    } catch {
+      throw new UnauthorizedException('가입 시간이 지났어요. 다시 로그인해주세요');
+    }
+    if (payload.purpose !== 'signup') throw new UnauthorizedException();
+
+    if (payload.email) {
+      const dup = await this.userRepo
+        .createQueryBuilder('u')
+        .where('lower(u.email) = lower(:email)', { email: payload.email })
+        .andWhere('u.deletedAt IS NULL')
+        .getExists();
+      if (dup) throw new ConflictException('이미 이 이메일로 가입된 계정이 있어요. 기존 방식으로 로그인한 뒤 연결하세요');
+    }
+
+    const user = await this.dataSource.transaction(async (m) => {
+      const saved = await m.save(User, { nickname, email: payload.email, role: 'USER' });
+      await m.insert(UserAuth, {
+        userId: saved.id,
+        provider: payload.provider,
+        providerUserId: payload.providerUserId,
+        lastLoginAt: new Date(),
+      });
+      return saved;
+    });
+
+    res.clearCookie('signup_token');
+    await this.issueTokens(res, user.id);
+    return MeResponseDto.from(user);
+  }
+
+  // 소셜 콜백은 가드를 쓸 수 없어서 access_token 쿠키로 직접 현재 회원을 찾음
+  async currentUser(req: Request): Promise<User | null> {
+    const token = req.cookies?.['access_token'];
+    if (!token) return null;
+    try {
+      const { sub } = await this.jwt.verifyAsync<{ sub: string }>(token);
+      const user = await this.userRepo.findOneBy({ id: sub });
+      return user && !user.deletedAt ? user : null;
+    } catch {
+      return null;
+    }
+  }
+
+  // 8-3 계정 연결: 연결할 회원은 쿠키로만 확인 (URL 값은 믿지 않음)
+  async link(req: Request, res: Response, provider: ProviderName, profile: { id: string }) {
+    const me = await this.currentUser(req);
+    if (!me) return res.redirect('/login');
+
+    const linked = `/me?linked=${provider.toLowerCase()}`;
+    const owner = await this.authRepo.findOneBy({ provider, providerUserId: profile.id });
+    if (owner && owner.userId !== me.id) return res.redirect('/me?error=already_linked');
+    if (owner) return res.redirect(linked); // 이미 내 계정에 연결됨
+
+    const hasProvider = await this.authRepo.existsBy({ userId: me.id, provider });
+    if (hasProvider) return res.redirect('/me?error=provider_exists');
+
+    await this.authRepo.insert({ userId: me.id, provider, providerUserId: profile.id });
+    return res.redirect(linked);
+  }
+
+  async myAuths(userId: string): Promise<LinkedAuthDto[]> {
+    const rows = await this.authRepo.find({ where: { userId }, order: { createdAt: 'ASC' } });
+    return rows.map((a) => LinkedAuthDto.from(a));
+  }
+
+  // 8-4 연결 해제
+  async unlink(userId: string, provider: 'google' | 'kakao'): Promise<void> {
+    const name = provider.toUpperCase() as ProviderName;
+    const auths = await this.authRepo.findBy({ userId });
+    const target = auths.find((a) => a.provider === name);
+    if (!target) throw new NotFoundException('연결되지 않은 계정이에요');
+    if (auths.length < 2) throw new BadRequestException('마지막 로그인 수단은 해제할 수 없어요');
+
+    // 카카오는 어드민 키로 카카오 쪽 연결도 끊기 (구글은 저장한 토큰이 없어 생략)
+    if (name === 'KAKAO') await this.kakao.unlinkByAdmin(target.providerUserId);
+    await this.authRepo.delete(target.id);
+  }
+
+  // 8-5 탈퇴: 연결된 소셜 중 하나로 재인증한 뒤에만 진행
+  async withdraw(req: Request, res: Response, provider: OAuthProvider, profile: OAuthProfile) {
+    const me = await this.currentUser(req);
+    if (!me) return res.redirect('/login');
+
+    // 재인증한 소셜 계정이 지금 로그인한 회원의 것인지 확인
+    const auths = await this.authRepo.findBy({ userId: me.id });
+    const reauthed = auths.find((a) => a.provider === provider.name && a.providerUserId === profile.id);
+    if (!reauthed) return res.redirect('/me?error=reauth_mismatch');
+
+    // 1. 소셜 연결 끊기 먼저: 재인증한 소셜은 방금 받은 토큰으로, 나머지 카카오는 어드민 키로
+    await provider.unlink(profile.accessToken);
+    for (const a of auths) {
+      if (a.id !== reauthed.id && a.provider === 'KAKAO') await this.kakao.unlinkByAdmin(a.providerUserId);
+    }
+
+    // 2. DB 정리는 한 트랜잭션으로 (글·댓글은 남기고 "(탈퇴한 회원)"으로 표시)
+    await this.dataSource.transaction(async (m) => {
+      await m.update(User, me.id, { nickname: null, email: null, deletedAt: new Date() });
+      await m.delete(UserAuth, { userId: me.id });
+      await m.delete(Bookmark, { userId: me.id });
+      await m.delete(RefreshToken, { userId: me.id });
+    });
+
+    this.clearAuthCookies(res);
+    return res.redirect('/?withdrawn=1');
+  }
 }

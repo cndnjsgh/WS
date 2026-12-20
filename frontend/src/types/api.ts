@@ -110,3 +110,5 @@ export type InfoPost = {
   liked: boolean;
   publishedAt: string;
 };
+
+export type LinkedAuth = { provider: 'GOOGLE' | 'KAKAO' | 'NAVER'; linkedAt: string };

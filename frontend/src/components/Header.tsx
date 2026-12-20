@@ -44,10 +44,13 @@ export function Header() {
                 <NavLink to="/me/bookmarks" className={linkClass}>
                   내 북마크
                 </NavLink>
-                <span className="flex items-center gap-1.5">
-                  <span className="hidden text-sm font-medium text-slate-700 sm:inline">{me.nickname}님</span>
-                  {me.role === 'ADMIN' && <AdminBadge />}
-                </span>
+                <NavLink to="/me" end className={linkClass} title="마이페이지">
+                  <span className="flex items-center gap-1.5">
+                    <span className="hidden sm:inline">{me.nickname}님</span>
+                    <span className="sm:hidden">MY</span>
+                    {me.role === 'ADMIN' && <AdminBadge />}
+                  </span>
+                </NavLink>
                 <Button variant="ghost" onClick={onLogout}>
                   로그아웃
                 </Button>
