@@ -1,7 +1,8 @@
-import { Fragment, useEffect, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { api } from '../api/client';
 import { Badge } from '../components/ui/Badge';
 import { Card } from '../components/ui/Card';
+import { Pagination } from '../components/ui/Pagination';
 import { Empty, ErrorMessage, Loading } from '../components/ui/States';
 import { calcMaturity } from '../utils/interest';
 import type { RecommendItem, RecommendResponse } from '../types/api';
@@ -18,6 +19,8 @@ const SORTS = [
   { value: 'recent', label: '최신 등록순' },
 ] as const;
 type Sort = (typeof SORTS)[number]['value'];
+
+const PAGE_SIZE = 10; // 추천 카드는 한 페이지에 10개씩
 
 const won = (n: number) => Math.round(n).toLocaleString('ko-KR');
 const dot = (d: string) => d.replace(/-/g, '.');
@@ -40,6 +43,8 @@ export default function RecommendPage() {
   const [result, setResult] = useState<RecommendResponse | null>(null);
   const [error, setError] = useState('');
   const [resetKey, setResetKey] = useState(0);
+  const [page, setPage] = useState(1);
+  const listTopRef = useRef<HTMLDivElement>(null);
 
   // 조건이 바뀌고 0.3초 동안 더 안 바뀌면 요청 (금액을 치는 동안 요청이 몰리지 않게)
   useEffect(() => {
@@ -57,6 +62,7 @@ export default function RecommendPage() {
         });
         if (!cancelled) {
           setResult(data);
+          setPage(1); // 조건이 바뀌어 새 결과가 오면 1페이지부터
           setError('');
         }
       } catch {
@@ -89,6 +95,15 @@ export default function RecommendPage() {
     setAmountError('');
     setSort('total');
     setResetKey((k) => k + 1); // 카드에 눌러둔 우대조건도 초기화
+    setPage(1);
+  };
+
+  const totalPages = result ? Math.ceil(result.items.length / PAGE_SIZE) : 0;
+
+  // 페이지만 바꾸고(새로고침 없음) 결과 목록 맨 위로 부드럽게 이동
+  const changePage = (n: number) => {
+    setPage(n);
+    listTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const shownTargets = showAllTargets ? TARGETS : TARGETS.slice(0, 4);
@@ -171,7 +186,7 @@ export default function RecommendPage() {
         </FilterRow>
       </Card>
 
-      <div className="mt-6 mb-3 flex items-end">
+      <div ref={listTopRef} className="mt-6 mb-3 flex scroll-mt-20 items-end">
         <div>
           <p className="text-sm text-slate-700">
             추천 {result?.items.length ?? 0}개
@@ -199,11 +214,17 @@ export default function RecommendPage() {
       {!result && !error && <Loading />}
       {result && result.items.length === 0 && <Empty>조건에 맞는 적금이 없어요</Empty>}
       {result && result.items.length > 0 && (
-        <div className="space-y-3">
-          {result.items.map((item) => (
-            <ResultCard key={`${resetKey}-${item.productId}`} item={item} monthly={monthly} term={term} />
-          ))}
-        </div>
+        <>
+          {/* 다른 페이지 카드는 숨기기만 해서, 페이지를 오가도 눌러둔 우대조건이 유지됨 */}
+          <div className="space-y-3">
+            {result.items.map((item, i) => (
+              <div key={`${resetKey}-${item.productId}`} className={Math.floor(i / PAGE_SIZE) + 1 === page ? '' : 'hidden'}>
+                <ResultCard item={item} monthly={monthly} term={term} />
+              </div>
+            ))}
+          </div>
+          <Pagination page={page} totalPages={totalPages} onChange={changePage} />
+        </>
       )}
     </div>
   );
