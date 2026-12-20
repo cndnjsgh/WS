@@ -38,6 +38,7 @@
     "dotenv": "^18.0.10",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
+    "rss-parser": "^3.13.0",
     "rxjs": "^7.8.1",
     "typeorm": "^1.1.4"
   },

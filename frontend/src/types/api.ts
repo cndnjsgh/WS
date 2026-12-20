@@ -99,3 +99,14 @@ export type RecommendItem = {
 };
 
 export type RecommendResponse = { items: RecommendItem[]; excludedByLimit: number };
+
+export type InfoPost = {
+  id: string;
+  title: string;
+  url: string;
+  publisher: string;
+  description: string | null;
+  likeCount: number;
+  liked: boolean;
+  publishedAt: string;
+};

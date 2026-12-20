@@ -23,6 +23,17 @@ export class CommentsController {
     return this.comments.create(me.id, 'user', id, dto.content);
   }
 
+  @Get('info-posts/:id/comments')
+  listInfo(@Param() { id }: IdParamDto): Promise<CommentResponseDto[]> {
+    return this.comments.list('info', id);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('info-posts/:id/comments')
+  createInfo(@CurrentUser() me: User, @Param() { id }: IdParamDto, @Body() dto: CommentDto): Promise<IdResponseDto> {
+    return this.comments.create(me.id, 'info', id, dto.content);
+  }
+
   @UseGuards(JwtAuthGuard)
   @Patch('comments/:id')
   @HttpCode(204)

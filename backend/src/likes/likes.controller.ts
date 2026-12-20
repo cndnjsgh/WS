@@ -20,4 +20,14 @@ export class LikesController {
   unlike(@CurrentUser() me: User, @Param() { id }: IdParamDto): Promise<LikeStatusDto> {
     return this.likes.unlike(me.id, 'user', id);
   }
+
+  @Post('info-posts/:id/like')
+  likeInfo(@CurrentUser() me: User, @Param() { id }: IdParamDto): Promise<LikeStatusDto> {
+    return this.likes.like(me.id, 'info', id);
+  }
+
+  @Delete('info-posts/:id/like')
+  unlikeInfo(@CurrentUser() me: User, @Param() { id }: IdParamDto): Promise<LikeStatusDto> {
+    return this.likes.unlike(me.id, 'info', id);
+  }
 }
