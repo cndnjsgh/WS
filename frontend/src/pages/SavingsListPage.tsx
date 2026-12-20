@@ -7,7 +7,7 @@ import { Pagination } from '../components/ui/Pagination';
 import { Empty, ErrorMessage, Loading } from '../components/ui/States';
 import type { Page, SavingsListItem } from '../types/api';
 
-const TERMS = [6, 12, 24, 36];
+const TERMS = [1, 3, 6, 12, 24, 36];
 
 export default function SavingsListPage() {
   const { me } = useAuth();
@@ -83,8 +83,8 @@ export default function SavingsListPage() {
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
       <aside className="h-fit rounded-2xl border border-brand-100 bg-white p-5 text-sm">
         <p className="mb-2 font-semibold text-slate-900">기간</p>
-        {/* 휴대폰에서는 기간 4개를 한 줄로 */}
-        <div className="grid grid-cols-4 lg:grid-cols-1">
+        {/* 휴대폰에서는 기간을 3칸씩 두 줄로 */}
+        <div className="grid grid-cols-3 lg:grid-cols-1">
           {TERMS.map((t) => (
             <FilterCheck key={t} round label={`${t}개월`} checked={term === t} onClick={() => go({ term: t })} />
           ))}

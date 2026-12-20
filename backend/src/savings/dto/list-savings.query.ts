@@ -1,5 +1,6 @@
 import { Transform, Type } from 'class-transformer';
 import { IsIn, IsInt, IsOptional, IsString, MaxLength, Min } from 'class-validator';
+import { SAVE_TERMS } from '../labels';
 
 // "하늘은행,별빛은행"과 banks=하늘은행&banks=별빛은행 둘 다 배열로
 const toList = ({ value }: { value: unknown }): unknown =>
@@ -8,7 +9,7 @@ const toList = ({ value }: { value: unknown }): unknown =>
 export class ListSavingsQuery {
   @IsOptional()
   @Type(() => Number)
-  @IsIn([6, 12, 24, 36])
+  @IsIn(SAVE_TERMS)
   term?: number;
 
   @IsOptional()
@@ -28,6 +29,6 @@ export class ListSavingsQuery {
 export class SimilarSavingsQuery {
   @IsOptional()
   @Type(() => Number)
-  @IsIn([6, 12, 24, 36])
+  @IsIn(SAVE_TERMS)
   term = 12;
 }

@@ -32,8 +32,14 @@ export class RecommendService {
          AND o.save_term = $1
          AND o.base_rate IS NOT NULL
          AND ($2::text[] IS NULL OR o.rsrv_type::text = ANY($2::text[]))
-         AND ($3::text[] IS NULL OR p.targets && $3::text[])`,
-      [q.term, q.rsrvTypes?.length ? q.rsrvTypes : null, q.targets?.length ? q.targets : null],
+         AND ($3::text[] IS NULL OR p.targets && $3::text[])
+         AND ($4::text[] IS NULL OR p.fin_group = ANY($4::text[]))`,
+      [
+        q.term,
+        q.rsrvTypes?.length ? q.rsrvTypes : null,
+        q.targets?.length ? q.targets : null,
+        q.finGroups?.length ? q.finGroups : null,
+      ],
     );
 
     const best = new Map<number, RecommendItemDto>();

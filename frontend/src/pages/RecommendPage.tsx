@@ -11,8 +11,12 @@ const RSRV_TYPES = [
   { value: 'S', label: '정액적립식' },
   { value: 'F', label: '자유적립식' },
 ];
-const TERMS = [6, 12, 24, 36];
-const TARGETS = ['누구나', '청년', '군인', '첫 거래', '서민·저소득', '시니어', '아동·청소년', '다자녀·신혼', '장애인·보훈', '사업자', '지역 거주자'];
+const TERMS = [1, 3, 6, 12, 24, 36];
+const FIN_GROUPS = [
+  { value: '020000', label: '1금융권 (은행)' },
+  { value: '030300', label: '2금융권 (저축은행)' },
+];
+const TARGETS = ['누구나', '청년', '직장인', '첫 거래', '서민·저소득', '시니어', '아동·청소년', '다자녀·신혼', '장애인·보훈', '사업자', '지역 거주자', '기타'];
 const SORTS = [
   { value: 'total', label: '총 수령액순' },
   { value: 'base', label: '기본 금리순' },
@@ -33,6 +37,7 @@ const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x
 
 export default function RecommendPage() {
   const [rsrvTypes, setRsrvTypes] = useState<string[]>([]);
+  const [finGroups, setFinGroups] = useState<string[]>([]);
   const [term, setTerm] = useState(12);
   const [targets, setTargets] = useState<string[]>([]);
   const [showAllTargets, setShowAllTargets] = useState(false);
@@ -57,6 +62,7 @@ export default function RecommendPage() {
             term,
             sort,
             rsrvTypes: rsrvTypes.join(',') || undefined,
+            finGroups: finGroups.join(',') || undefined,
             targets: targets.join(',') || undefined,
           },
         });
@@ -73,7 +79,7 @@ export default function RecommendPage() {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [monthly, term, sort, rsrvTypes, targets]);
+  }, [monthly, term, sort, rsrvTypes, finGroups, targets]);
 
   const onAmountChange = (text: string) => {
     const digits = text.replace(/\D/g, '').replace(/^0+/, '').slice(0, 9);
@@ -88,6 +94,7 @@ export default function RecommendPage() {
 
   const reset = () => {
     setRsrvTypes([]);
+    setFinGroups([]);
     setTerm(12);
     setTargets([]);
     setAmountText('300,000');
@@ -132,6 +139,17 @@ export default function RecommendPage() {
               label={o.label}
               checked={rsrvTypes.includes(o.value)}
               onClick={() => setRsrvTypes((l) => toggle(l, o.value))}
+            />
+          ))}
+        </FilterRow>
+
+        <FilterRow label="금융권">
+          {FIN_GROUPS.map((o) => (
+            <CheckOption
+              key={o.value}
+              label={o.label}
+              checked={finGroups.includes(o.value)}
+              onClick={() => setFinGroups((l) => toggle(l, o.value))}
             />
           ))}
         </FilterRow>
