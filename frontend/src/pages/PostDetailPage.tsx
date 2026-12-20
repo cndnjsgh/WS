@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/client';
 import { errorStatus } from '../api/error-message';
 import { useAuth } from '../auth/auth-context';
+import { CommentSection } from '../components/CommentSection';
 import { LikeButton } from '../components/LikeButton';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
@@ -74,6 +75,7 @@ export default function PostDetailPage() {
           )}
         </div>
       </Card>
+      <CommentSection key={post.id} target="posts" postId={post.id} />
       <Link to="/posts" className="mt-4 inline-block text-sm text-brand-600 hover:underline">
         ← 목록으로
       </Link>

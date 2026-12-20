@@ -29,3 +29,12 @@ export type PostDetail = {
 export type IdResponse = { id: string };
 
 export type LikeStatus = { liked: boolean; likeCount: number };
+
+export type CommentItem = {
+  id: string;
+  content: string;
+  authorId: string;
+  author: string;
+  edited: boolean;
+  createdAt: string;
+};
