@@ -1,6 +1,8 @@
 import type { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
 import { SavingsProduct } from './savings-product.entity';
 import { SavingsOption } from './savings-option.entity';
+import { classifyTargets } from './recommend/target-classifier';
+import { parsePreferences } from './recommend/preference-parser';
 
 // 금감원 API 응답 한 줄 (필요한 필드만)
 export type FssBase = {
@@ -31,7 +33,7 @@ const toDate = (v: string | null | undefined) => (v ? `${v.slice(0, 4)}-${v.slic
 // 빈 값은 0이 아니라 NULL
 const toNumeric = (v: string | number | null | undefined) => (v === null || v === undefined || v === '' ? null : String(v));
 
-export function toProduct(b: FssBase): QueryDeepPartialEntity<SavingsProduct> {
+export function toProduct(b: FssBase, finGroup: string): QueryDeepPartialEntity<SavingsProduct> {
   return {
     finProductCode: b.fin_prdt_cd,
     bankName: b.kor_co_nm,
@@ -44,6 +46,9 @@ export function toProduct(b: FssBase): QueryDeepPartialEntity<SavingsProduct> {
     startDay: toDate(b.dcls_strt_day)!,
     endDay: toDate(b.dcls_end_day),
     isActive: true,
+    finGroup,
+    targets: classifyTargets(b.join_member, Number(b.join_deny)),
+    preferences: parsePreferences(b.spcl_cnd),
   };
 }
 

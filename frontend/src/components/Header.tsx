@@ -3,6 +3,7 @@ import { useAuth } from '../auth/auth-context';
 import { Button } from './ui/Button';
 
 const menus: { to: string; label: string }[] = [
+  { to: '/recommend', label: '적금 추천' },
   { to: '/posts', label: '게시판' },
   { to: '/savings', label: '적금' },
 ];

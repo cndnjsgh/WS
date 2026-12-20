@@ -7,10 +7,11 @@ import { Bookmark } from './bookmark.entity';
 import { SavingsController } from './savings.controller';
 import { SavingsService } from './savings.service';
 import { SavingsSyncService } from './savings-sync.service';
+import { RecommendService } from './recommend/recommend.service';
 
 @Module({
   imports: [TypeOrmModule.forFeature([SavingsProduct, SavingsOption, Bookmark]), AuthModule],
   controllers: [SavingsController],
-  providers: [SavingsService, SavingsSyncService],
+  providers: [SavingsService, SavingsSyncService, RecommendService],
 })
 export class SavingsModule {}

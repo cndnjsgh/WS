@@ -68,3 +68,31 @@ export type SavingsDetail = {
 };
 
 export type BookmarkItem = { productId: number; bankName: string; name: string; isActive: boolean; bookmarkedAt: string };
+
+export type PreferenceItem = { name: string; rate: number };
+
+export type RecommendItem = {
+  rank: number;
+  productId: number;
+  bankName: string;
+  finGroup: '1금융권' | '2금융권';
+  name: string;
+  signupWay: string | null;
+  signupMember: string | null;
+  preferentialCondition: string | null;
+  maxLimit: number | null;
+  startDay: string;
+  endDay: string | null;
+  rsrvType: 'S' | 'F';
+  rsrvTypeName: string;
+  intrRateType: 'S' | 'M';
+  intrRateTypeName: string;
+  baseRate: number;
+  maxRate: number;
+  preferences: PreferenceItem[];
+  principal: number;
+  interest: number;
+  afterTaxInterest: number;
+};
+
+export type RecommendResponse = { items: RecommendItem[]; excludedByLimit: number };

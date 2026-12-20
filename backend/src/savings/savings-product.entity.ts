@@ -1,5 +1,6 @@
 import { Column, CreateDateColumn, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 import { SavingsOption } from './savings-option.entity';
+import type { PreferenceItem } from './recommend/preference-parser';
 
 @Entity('savings_products')
 export class SavingsProduct {
@@ -41,6 +42,16 @@ export class SavingsProduct {
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
+
+  // 020000 은행(1금융권), 030300 저축은행(2금융권)
+  @Column({ name: 'fin_group', type: 'varchar', length: 6, default: '020000' })
+  finGroup: string;
+
+  @Column({ type: 'text', array: true, default: () => "'{}'" })
+  targets: string[];
+
+  @Column({ type: 'jsonb', default: () => "'[]'" })
+  preferences: PreferenceItem[];
 
   @OneToMany(() => SavingsOption, (option) => option.product)
   options: SavingsOption[];

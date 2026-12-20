@@ -17,6 +17,9 @@ type FssResponse = {
   };
 };
 
+// 020000 은행(1금융권), 030300 저축은행(2금융권)
+const GROUPS = ['020000', '030300'];
+
 @Injectable()
 export class SavingsSyncService {
   private readonly logger = new Logger(SavingsSyncService.name);
@@ -40,22 +43,24 @@ export class SavingsSyncService {
     const key = this.config.get<string>('FSS_API_KEY');
     if (!key) throw new InternalServerErrorException('FSS_API_KEY가 설정되지 않았어요');
 
-    const base: FssBase[] = [];
+    const base: { b: FssBase; group: string }[] = [];
     const options: FssOption[] = [];
-    for (let page = 1; ; page++) {
-      const url = `https://finlife.fss.or.kr/finlifeapi/savingProductsSearch.json?auth=${key}&topFinGrpNo=020000&pageNo=${page}`;
-      const { result } = (await (await fetch(url)).json()) as FssResponse;
-      if (result.err_cd !== '000') throw new InternalServerErrorException(`금감원 API 오류: ${result.err_msg}`);
-      base.push(...result.baseList);
-      options.push(...result.optionList);
-      if (page >= Number(result.max_page_no)) break;
+    for (const group of GROUPS) {
+      for (let page = 1; ; page++) {
+        const url = `https://finlife.fss.or.kr/finlifeapi/savingProductsSearch.json?auth=${key}&topFinGrpNo=${group}&pageNo=${page}`;
+        const { result } = (await (await fetch(url)).json()) as FssResponse;
+        if (result.err_cd !== '000') throw new InternalServerErrorException(`금감원 API 오류: ${result.err_msg}`);
+        base.push(...result.baseList.map((b) => ({ b, group })));
+        options.push(...result.optionList);
+        if (page >= Number(result.max_page_no)) break;
+      }
     }
     // 빈 응답으로 진행하면 모든 상품이 판매 종료가 되므로 멈춤
     if (base.length === 0) throw new InternalServerErrorException('금감원 API에서 받은 상품이 없어요');
 
     return this.ds.transaction(async (m) => {
       // 1. 상품 UPSERT (이번에 받은 상품은 판매 중)
-      await m.upsert(SavingsProduct, base.map(toProduct), ['finProductCode']);
+      await m.upsert(SavingsProduct, base.map(({ b, group }) => toProduct(b, group)), ['finProductCode']);
 
       // 2. 상품 코드 → 우리 DB id
       const products = await m.find(SavingsProduct, { select: { id: true, finProductCode: true } });
@@ -73,7 +78,7 @@ export class SavingsSyncService {
         .update(SavingsProduct)
         .set({ isActive: false })
         .where('is_active = true')
-        .andWhere('fin_product_code <> ALL(:codes)', { codes: base.map((b) => b.fin_prdt_cd) })
+        .andWhere('fin_product_code <> ALL(:codes)', { codes: base.map(({ b }) => b.fin_prdt_cd) })
         .execute();
 
       return { upserted: base.length, deactivated: result.affected ?? 0 };

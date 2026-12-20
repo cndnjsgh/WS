@@ -13,17 +13,27 @@ import { BookmarkItemDto } from './dto/bookmark-item.dto';
 import { SyncResultDto } from './dto/sync-result.dto';
 import { SavingsService } from './savings.service';
 import { SavingsSyncService } from './savings-sync.service';
+import { RecommendSavingsQuery } from './dto/recommend-savings.query';
+import { RecommendResponseDto } from './dto/recommend-item.dto';
+import { RecommendService } from './recommend/recommend.service';
 
 @Controller()
 export class SavingsController {
   constructor(
     private savings: SavingsService,
     private syncer: SavingsSyncService,
+    private recommender: RecommendService,
   ) {}
 
   @Get('savings')
   list(@Query() q: ListSavingsQuery): Promise<PageResponseDto<SavingsListItemDto>> {
     return this.savings.list(q);
+  }
+
+  // savings/:id보다 위에 있어야 'recommend'가 id로 잡히지 않음
+  @Get('savings/recommend')
+  recommend(@Query() q: RecommendSavingsQuery): Promise<RecommendResponseDto> {
+    return this.recommender.recommend(q);
   }
 
   @UseGuards(OptionalAuthGuard)

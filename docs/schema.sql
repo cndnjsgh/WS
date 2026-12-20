@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict SJXXZ3le4TfEtK42DhqLLpaDu6l6fGct5FwmVHWeSIyuN6GAvLyIvmhpWDbaLms
+\restrict uAfnodmlKBjO6Vr9nvkKkddIiyWM7AFb2apl1aFAUt2mUKgI7On3loDv22agNde
 
 -- Dumped from database version 16.16 (Debian 16.16-1.pgdg13+1)
 -- Dumped by pg_dump version 16.16 (Debian 16.16-1.pgdg13+1)
@@ -216,6 +216,10 @@ CREATE TABLE public.savings_products (
     end_day date,
     is_active boolean DEFAULT true NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
+    fin_group character varying(6) DEFAULT '020000'::character varying NOT NULL,
+    targets text[] DEFAULT '{}'::text[] NOT NULL,
+    preferences jsonb DEFAULT '[]'::jsonb NOT NULL,
+    CONSTRAINT check_fin_group CHECK (((fin_group)::text = ANY ((ARRAY['020000'::character varying, '030300'::character varying])::text[]))),
     CONSTRAINT check_savings_max_limit CHECK (((max_limit IS NULL) OR (max_limit >= 0))),
     CONSTRAINT check_savings_period CHECK (((end_day IS NULL) OR (end_day >= start_day)))
 );
@@ -674,5 +678,5 @@ ALTER TABLE ONLY public.refresh_tokens
 -- PostgreSQL database dump complete
 --
 
-\unrestrict SJXXZ3le4TfEtK42DhqLLpaDu6l6fGct5FwmVHWeSIyuN6GAvLyIvmhpWDbaLms
+\unrestrict uAfnodmlKBjO6Vr9nvkKkddIiyWM7AFb2apl1aFAUt2mUKgI7On3loDv22agNde
 
