@@ -6,7 +6,8 @@
 - 작업 전에 현재 단계를 확인하고, 끝낸 항목은 [x]로 바꿀 것
 
 ## 규칙
-- DB는 마이그레이션으로만 변경 (synchronize: false 유지), schema.sql도 함께 갱신
+- DB는 마이그레이션으로만 변경 (synchronize: false 유지), docs/schema.sql도 함께 갱신
+  - 갱신 방법: docker exec ws-postgres pg_dump -U ws_app -d ws --schema-only --no-owner --no-privileges --exclude-table=public.migrations --exclude-table=public.migrations_id_seq > docs/schema.sql
 - 응답은 엔티티 대신 응답 DTO로 반환, 요청은 DTO로 검증
   - 모든 요청(본문·쿼리·경로 값)과 응답은 DTO로. 예외는 리다이렉트로 끝나는 API(소셜 로그인 시작·콜백)와 본문 없는 204 응답
   - 위치: 기능 폴더의 dto/ (공통은 src/common/dto/)
