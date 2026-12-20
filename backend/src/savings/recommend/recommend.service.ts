@@ -24,6 +24,7 @@ export class RecommendService {
               to_char(p.start_day, 'YYYY-MM-DD') AS "startDay",
               to_char(p.end_day, 'YYYY-MM-DD') AS "endDay",
               p.preferences,
+              to_char(p.tax_free_until, 'YYYY-MM-DD') AS "taxFreeUntil", p.gov_matching AS "govMatching", p.note,
               o.rsrv_type AS "rsrvType", o.intr_rate_type AS "intrRateType",
               o.base_rate AS "baseRate", o.max_rate AS "maxRate"
        FROM savings_products p

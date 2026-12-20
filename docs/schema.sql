@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict oW0o8UxMydwIZhCC1cYpuhFrncyfMBKzldXN5CVwO01NoQphsmYdybIv3AiFYM8
+\restrict R0F0JBg7mg8MMi78M28EmrNXDGA1Pp4TUkZ9aQrlG5921imfQpMyV0t6Vi2C7Vg
 
 -- Dumped from database version 16.16 (Debian 16.16-1.pgdg13+1)
 -- Dumped by pg_dump version 16.16 (Debian 16.16-1.pgdg13+1)
@@ -220,9 +220,14 @@ CREATE TABLE public.savings_products (
     targets text[] DEFAULT '{}'::text[] NOT NULL,
     preferences jsonb DEFAULT '[]'::jsonb NOT NULL,
     fin_co_no character varying(20) NOT NULL,
+    source character varying(10) DEFAULT 'fss'::character varying NOT NULL,
+    tax_free_until date,
+    gov_matching boolean DEFAULT false NOT NULL,
+    note text,
     CONSTRAINT check_fin_group CHECK (((fin_group)::text = ANY ((ARRAY['020000'::character varying, '030300'::character varying])::text[]))),
     CONSTRAINT check_savings_max_limit CHECK (((max_limit IS NULL) OR (max_limit >= 0))),
-    CONSTRAINT check_savings_period CHECK (((end_day IS NULL) OR (end_day >= start_day)))
+    CONSTRAINT check_savings_period CHECK (((end_day IS NULL) OR (end_day >= start_day))),
+    CONSTRAINT check_savings_source CHECK (((source)::text = ANY ((ARRAY['fss'::character varying, 'manual'::character varying])::text[])))
 );
 
 
@@ -680,5 +685,5 @@ ALTER TABLE ONLY public.refresh_tokens
 -- PostgreSQL database dump complete
 --
 
-\unrestrict oW0o8UxMydwIZhCC1cYpuhFrncyfMBKzldXN5CVwO01NoQphsmYdybIv3AiFYM8
+\unrestrict R0F0JBg7mg8MMi78M28EmrNXDGA1Pp4TUkZ9aQrlG5921imfQpMyV0t6Vi2C7Vg
 

@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { api } from '../api/client';
 import { Badge } from '../components/ui/Badge';
 import { Card } from '../components/ui/Card';
+import { SavingsBadges } from '../components/SavingsBadges';
 import { Pagination } from '../components/ui/Pagination';
 import { Empty, ErrorMessage, Loading } from '../components/ui/States';
 import { calcMaturity } from '../utils/interest';
@@ -11,12 +12,12 @@ const RSRV_TYPES = [
   { value: 'S', label: '정액적립식' },
   { value: 'F', label: '자유적립식' },
 ];
-const TERMS = [1, 3, 6, 12, 24, 36];
+const TERMS = [1, 3, 6, 12, 18, 24, 36]; // 18개월은 군적금(육군·해병 복무기간)
 const FIN_GROUPS = [
   { value: '020000', label: '1금융권 (은행)' },
   { value: '030300', label: '2금융권 (저축은행)' },
 ];
-const TARGETS = ['누구나', '청년', '직장인', '첫 거래', '서민·저소득', '시니어', '아동·청소년', '다자녀·신혼', '장애인·보훈', '사업자', '지역 거주자', '기타'];
+const TARGETS = ['누구나', '청년', '직장인', '군인', '첫 거래', '서민·저소득', '시니어', '아동·청소년', '다자녀·신혼', '장애인·보훈', '사업자', '지역 거주자', '기타'];
 const SORTS = [
   { value: 'total', label: '총 수령액순' },
   { value: 'base', label: '기본 금리순' },
@@ -210,7 +211,7 @@ export default function RecommendPage() {
             추천 {result?.items.length ?? 0}개
             {result?.excludedByLimit ? ` · 월 한도 초과 ${result.excludedByLimit}개 제외` : ''}
           </p>
-          <p className="text-xs text-slate-400">이자소득세 15.4% 반영</p>
+          <p className="text-xs text-slate-400">이자소득세 15.4% 반영 · 비과세 상품은 세금 없이 계산</p>
         </div>
         <div className="ml-auto flex shrink-0 items-center gap-2.5">
           {SORTS.map((s, i) => (
@@ -287,7 +288,7 @@ function ResultCard({ item, monthly, term }: { item: RecommendItem; monthly: num
       ? item.maxRate - item.baseRate
       : 0;
   const rate = Math.min(item.baseRate + bonus, item.maxRate); // 최고 금리를 넘지 않게
-  const m = calcMaturity(monthly, term, rate, item.intrRateType);
+  const m = calcMaturity(monthly, term, rate, item.intrRateType, item.taxFree);
   const hasPref = item.preferences.length > 0 || item.maxRate > item.baseRate;
 
   return (
@@ -295,9 +296,10 @@ function ResultCard({ item, monthly, term }: { item: RecommendItem; monthly: num
       <div className="flex items-center gap-3">
         <span className={`w-8 text-2xl font-medium ${item.rank <= 3 ? 'text-brand-500' : 'text-slate-300'}`}>{item.rank}</span>
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-xs text-slate-500">{item.bankName}</span>
             <Badge tone={item.finGroup === '1금융권' ? 'brand' : 'gray'}>{item.finGroup}</Badge>
+            <SavingsBadges taxFree={item.taxFree} govMatching={item.govMatching} />
           </div>
           <p className="truncate font-medium text-slate-900">{item.name}</p>
         </div>
@@ -315,9 +317,13 @@ function ResultCard({ item, monthly, term }: { item: RecommendItem; monthly: num
           {item.maxLimit !== null && ` · 월 최대 ${won(Math.floor(item.maxLimit / 10000))}만 원`}
         </p>
         <p>가입 대상 {item.signupMember ?? '-'}</p>
-        <p>
-          공시 시작 {dot(item.startDay)} · 공시 종료 {item.endDay ? dot(item.endDay) : '미정'}
-        </p>
+        {item.note ? (
+          <p className="text-brand-600">{item.note}</p>
+        ) : (
+          <p>
+            공시 시작 {dot(item.startDay)} · 공시 종료 {item.endDay ? dot(item.endDay) : '미정'}
+          </p>
+        )}
       </div>
 
       <div className="ml-0 sm:ml-11 mt-3 flex flex-wrap gap-x-6 gap-y-1 rounded-lg bg-brand-50 px-4 py-3 text-sm text-slate-500">
@@ -328,11 +334,17 @@ function ResultCard({ item, monthly, term }: { item: RecommendItem; monthly: num
           </span>
         </span>
         <span>
-          세후 {won(m.principal)} + {won(m.afterTaxInterest)}{' '}
+          {item.taxFree ? '비과세' : '세후'} {won(m.principal)} + {won(m.afterTaxInterest)}{' '}
           <span className="whitespace-nowrap">
             = <b className="font-medium text-brand-600">{won(m.principal + m.afterTaxInterest)}원</b>
           </span>
         </span>
+        {/* 정부 매칭지원금은 은행 이자가 아니라 만기에 정부가 따로 주므로 수령액에 넣지 않고 안내만 */}
+        {item.govMatching && (
+          <span className="w-full text-xs text-amber-700">
+            + 정부 매칭지원금 약 {won(m.principal)}원(원금의 100%)은 만기에 따로 받아요
+          </span>
+        )}
       </div>
 
       {hasPref && (

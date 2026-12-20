@@ -16,6 +16,10 @@ describe('calcMaturity', () => {
     expect(compound.interest).toBeGreaterThan(simple.interest);
   });
 
+  it('비과세면 세후 이자 = 세전 이자', () => {
+    expect(calcMaturity(300000, 18, 5, 'S', true)).toEqual({ principal: 5400000, interest: 213750, afterTaxInterest: 213750 });
+  });
+
   it('금리 0%면 이자도 0', () => {
     expect(calcMaturity(300000, 6, 0, 'S').interest).toBe(0);
   });

@@ -61,6 +61,8 @@ export type SavingsListItem = {
   topRate: number | null;
   baseRate: number | null;
   bookmarked: boolean;
+  taxFree: boolean;
+  govMatching: boolean;
 };
 
 export type SavingsOption = {
@@ -87,6 +89,10 @@ export type SavingsDetail = {
   startDay: string;
   endDay: string | null;
   isActive: boolean;
+  manual: boolean; // WS가 직접 등록한 상품 (공시 아님)
+  taxFree: boolean;
+  govMatching: boolean;
+  note: string | null;
   bookmarked: boolean;
   options: SavingsOption[];
 };
@@ -119,6 +125,9 @@ export type RecommendItem = {
   baseRate: number;
   maxRate: number;
   preferences: PreferenceItem[];
+  taxFree: boolean;
+  govMatching: boolean;
+  note: string | null;
   principal: number;
   interest: number;
   afterTaxInterest: number;

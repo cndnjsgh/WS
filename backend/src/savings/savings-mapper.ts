@@ -49,6 +49,7 @@ export function toProduct(b: FssBase, finGroup: string): QueryDeepPartialEntity<
     startDay: toDate(b.dcls_strt_day)!,
     endDay: toDate(b.dcls_end_day),
     isActive: true,
+    source: 'fss',
     finGroup,
     targets: classifyTargets(b.join_member, Number(b.join_deny)),
     preferences: parsePreferences(b.spcl_cnd),

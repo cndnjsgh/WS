@@ -3,6 +3,7 @@ import { SavingsOption } from '../savings-option.entity';
 import { JOIN_DENY } from '../labels';
 import { SavingsOptionDto } from './savings-option.dto';
 import type { PreferenceItem } from '../recommend/preference-parser';
+import { isTaxFree } from '../tax-free';
 
 export class SavingsDetailDto {
   id: number;
@@ -18,6 +19,10 @@ export class SavingsDetailDto {
   startDay: string;
   endDay: string | null;
   isActive: boolean;
+  manual: boolean; // WS가 직접 등록한 상품 (공시 아님)
+  taxFree: boolean;
+  govMatching: boolean;
+  note: string | null;
   bookmarked: boolean;
   options: SavingsOptionDto[];
 
@@ -36,6 +41,10 @@ export class SavingsDetailDto {
       startDay: p.startDay,
       endDay: p.endDay,
       isActive: p.isActive,
+      manual: p.source === 'manual',
+      taxFree: isTaxFree(p.taxFreeUntil),
+      govMatching: p.govMatching,
+      note: p.note,
       bookmarked,
       options: options.map((o) => SavingsOptionDto.from(o)),
     };

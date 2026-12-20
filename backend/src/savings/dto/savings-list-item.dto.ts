@@ -1,4 +1,5 @@
 import { toRate } from './rate';
+import { isTaxFree } from '../tax-free';
 
 export type SavingsListRow = {
   id: number;
@@ -7,6 +8,8 @@ export type SavingsListRow = {
   topRate: string | null;
   baseRate: string | null;
   bookmarked: boolean;
+  taxFreeUntil: string | null;
+  govMatching: boolean;
 };
 
 export class SavingsListItemDto {
@@ -16,6 +19,8 @@ export class SavingsListItemDto {
   topRate: number | null;
   baseRate: number | null;
   bookmarked: boolean;
+  taxFree: boolean;
+  govMatching: boolean;
 
   static from(row: SavingsListRow): SavingsListItemDto {
     return {
@@ -25,6 +30,8 @@ export class SavingsListItemDto {
       topRate: toRate(row.topRate),
       baseRate: toRate(row.baseRate),
       bookmarked: row.bookmarked,
+      taxFree: isTaxFree(row.taxFreeUntil),
+      govMatching: row.govMatching,
     };
   }
 }

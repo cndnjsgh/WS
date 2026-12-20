@@ -63,6 +63,7 @@ export class SavingsSyncService {
 
     return this.ds.transaction(async (m) => {
       // 1. 상품 UPSERT (이번에 받은 상품은 판매 중)
+      //    직접 등록 상품은 금융회사 코드가 'MANUAL'이라 공시 상품 키와 겹치지 않아 덮어쓰지 않음
       await m.upsert(SavingsProduct, base.map(({ b, group }) => toProduct(b, group)), ['finCoNo', 'finProductCode']);
 
       // 2. (금융회사 코드, 상품 코드) → 우리 DB id
@@ -81,6 +82,8 @@ export class SavingsSyncService {
         .update(SavingsProduct)
         .set({ isActive: false })
         .where('is_active = true')
+        // 직접 등록한 상품(source='manual')은 공시에 없으니 판매 종료하지 않음
+        .andWhere("source = 'fss'")
         .andWhere("(fin_co_no || '|' || fin_product_code) <> ALL(:keys)", {
           keys: base.map(({ b }) => productKey(b.fin_co_no, b.fin_prdt_cd)),
         })

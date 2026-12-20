@@ -30,6 +30,7 @@ export class SavingsService {
     const rows: SavingsListRow[] = await this.ds.query(
       `SELECT p.id, p.bank_name AS "bankName", p.fin_product_name AS "name",
               MAX(o.max_rate) AS "topRate", MAX(o.base_rate) AS "baseRate",
+              to_char(p.tax_free_until, 'YYYY-MM-DD') AS "taxFreeUntil", p.gov_matching AS "govMatching",
               EXISTS (SELECT 1 FROM bookmarks b WHERE b.product_id = p.id AND b.user_id = $4) AS bookmarked
        FROM savings_products p
        JOIN savings_options o ON o.product_id = p.id
@@ -65,7 +66,8 @@ export class SavingsService {
   async similar(id: string, term: number): Promise<SavingsListItemDto[]> {
     const rows: SavingsListRow[] = await this.ds.query(
       `SELECT p.id, p.bank_name AS "bankName", p.fin_product_name AS "name",
-              MAX(o.max_rate) AS "topRate", MAX(o.base_rate) AS "baseRate", false AS bookmarked
+              MAX(o.max_rate) AS "topRate", MAX(o.base_rate) AS "baseRate",
+              to_char(p.tax_free_until, 'YYYY-MM-DD') AS "taxFreeUntil", p.gov_matching AS "govMatching", false AS bookmarked
        FROM savings_products p
        JOIN savings_options o ON o.product_id = p.id
        WHERE p.is_active AND o.save_term = $2 AND p.id <> $1

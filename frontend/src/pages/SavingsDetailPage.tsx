@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/client';
 import { errorMessage, errorStatus } from '../api/error-message';
 import { useAuth } from '../auth/auth-context';
+import { SavingsBadges } from '../components/SavingsBadges';
 import { SideCard } from '../components/SideCard';
 import { Badge } from '../components/ui/Badge';
 import { ErrorMessage, Loading } from '../components/ui/States';
@@ -85,9 +86,9 @@ export default function SavingsDetailPage() {
   const option = bestByTerm.find(([t]) => t === term)?.[1];
   const base = option?.baseRate ?? null;
   const max = option?.maxRate ?? base;
-  const baseResult = option && base !== null ? calcMaturity(monthly, term, base, option.intrRateType) : null;
+  const baseResult = option && base !== null ? calcMaturity(monthly, term, base, option.intrRateType, product.taxFree) : null;
   const maxResult =
-    option && max !== null && base !== null && max > base ? calcMaturity(monthly, term, max, option.intrRateType) : null;
+    option && max !== null && base !== null && max > base ? calcMaturity(monthly, term, max, option.intrRateType, product.taxFree) : null;
 
   const toggleBookmark = async () => {
     if (!me) return navigate('/login');
@@ -107,21 +108,24 @@ export default function SavingsDetailPage() {
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
       <div className="space-y-6 lg:col-span-2">
         <section className="rounded-2xl border border-brand-100 bg-white p-7">
-          <div className="flex flex-wrap items-start gap-4">
+          {/* 휴대폰: 상품 정보 아래에 금리·북마크 / 넓은 화면: 오른쪽 */}
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
             <div className="min-w-0 flex-1">
-              <p className="flex items-center gap-1.5 text-sm text-slate-500">
+              <p className="flex flex-wrap items-center gap-1.5 text-sm text-slate-500">
                 {product.bankName}
                 <Badge tone={product.finGroup === '1금융권' ? 'brand' : 'gray'}>{product.finGroup}</Badge>
+                <SavingsBadges taxFree={product.taxFree} govMatching={product.govMatching} />
                 {!product.isActive && <Badge tone="gray">판매 종료</Badge>}
               </p>
               <h1 className="mt-1 text-2xl font-bold text-slate-900">{product.name}</h1>
               <p className="mt-1 text-sm text-slate-400">
-                {product.signupWay?.split(',').join(' · ') ?? '-'} · 공시 {dot(product.startDay)} ~{' '}
-                {product.endDay ? dot(product.endDay) : '미정'}
+                {product.signupWay?.split(',').join(' · ') ?? '-'}
+                {/* 직접 등록한 상품은 공시 기간이 없어서 생략 */}
+                {!product.manual && ` · 공시 ${dot(product.startDay)} ~ ${product.endDay ? dot(product.endDay) : '미정'}`}
               </p>
               <p className="mt-1 text-sm text-slate-400">가입 대상 {product.signupMember ?? '-'}</p>
             </div>
-            <div className="text-right">
+            <div className="sm:text-right">
               <p className="text-xs text-slate-400">{term}개월 최고</p>
               <p className="text-3xl font-bold text-brand-600">{max === null ? '-' : `${max.toFixed(2)}%`}</p>
               <button
@@ -134,6 +138,7 @@ export default function SavingsDetailPage() {
               </button>
             </div>
           </div>
+          {product.note && <p className="mt-4 rounded-lg bg-brand-50 px-4 py-3 text-sm text-brand-700">{product.note}</p>}
         </section>
 
         <SideCard title="기간별 금리">
@@ -222,7 +227,7 @@ export default function SavingsDetailPage() {
           </div>
           {baseResult && (
             <div className="mt-4 rounded-xl bg-brand-50 p-4">
-              <p className="text-xs text-slate-400">세후 만기 수령액 (기본 금리)</p>
+              <p className="text-xs text-slate-400">{product.taxFree ? '비과세' : '세후'} 만기 수령액 (기본 금리)</p>
               <p className="text-2xl font-bold text-brand-600">{won(baseResult.principal + baseResult.afterTaxInterest)}원</p>
               <p className="text-xs text-slate-400">
                 원금 {won(baseResult.principal)} + 이자 {won(baseResult.afterTaxInterest)}
@@ -232,6 +237,11 @@ export default function SavingsDetailPage() {
           {maxResult && (
             <p className="mt-2 text-xs text-slate-500">
               우대조건을 모두 채우면 {won(maxResult.principal + maxResult.afterTaxInterest)}원
+            </p>
+          )}
+          {baseResult && product.govMatching && (
+            <p className="mt-2 text-xs text-amber-700">
+              + 정부 매칭지원금 약 {won(baseResult.principal)}원(원금의 100%)은 만기에 따로 받아요
             </p>
           )}
         </section>

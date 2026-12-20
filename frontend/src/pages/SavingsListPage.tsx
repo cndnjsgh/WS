@@ -3,11 +3,12 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client';
 import { errorMessage, errorStatus } from '../api/error-message';
 import { useAuth } from '../auth/auth-context';
+import { SavingsBadges } from '../components/SavingsBadges';
 import { Pagination } from '../components/ui/Pagination';
 import { Empty, ErrorMessage, Loading } from '../components/ui/States';
 import type { Page, SavingsListItem } from '../types/api';
 
-const TERMS = [1, 3, 6, 12, 24, 36];
+const TERMS = [1, 3, 6, 12, 18, 24, 36]; // 18개월은 군적금(육군·해병 복무기간)
 
 export default function SavingsListPage() {
   const { me } = useAuth();
@@ -83,8 +84,8 @@ export default function SavingsListPage() {
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
       <aside className="h-fit rounded-2xl border border-brand-100 bg-white p-5 text-sm">
         <p className="mb-2 font-semibold text-slate-900">기간</p>
-        {/* 휴대폰에서는 기간을 3칸씩 두 줄로 */}
-        <div className="grid grid-cols-3 lg:grid-cols-1">
+        {/* 휴대폰에서는 기간을 4칸씩 두 줄로 */}
+        <div className="grid grid-cols-4 lg:grid-cols-1">
           {TERMS.map((t) => (
             <FilterCheck key={t} round label={`${t}개월`} checked={term === t} onClick={() => go({ term: t })} />
           ))}
@@ -162,6 +163,11 @@ export default function SavingsListPage() {
                 </button>
                 <Link to={`/savings/${s.id}`} className="block">
                   <p className="pr-6 text-xs text-slate-500">{s.bankName}</p>
+                  {(s.taxFree || s.govMatching) && (
+                    <p className="mt-1 flex flex-wrap gap-1">
+                      <SavingsBadges taxFree={s.taxFree} govMatching={s.govMatching} />
+                    </p>
+                  )}
                   <p className="mt-1 line-clamp-2 pr-6 font-semibold text-slate-900">{s.name}</p>
                   <p className="mt-4 text-xs text-slate-400">최고 금리</p>
                   {s.topRate === null ? (

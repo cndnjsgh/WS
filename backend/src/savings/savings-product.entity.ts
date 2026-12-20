@@ -57,6 +57,20 @@ export class SavingsProduct {
   @Column({ type: 'jsonb', default: () => "'[]'" })
   preferences: PreferenceItem[];
 
+  // 'fss' 금감원 공시 동기화 / 'manual' 직접 등록 (동기화가 건드리지 않음)
+  @Column({ type: 'varchar', length: 10, default: 'fss' })
+  source: 'fss' | 'manual';
+
+  // 이 날짜까지 가입하면 비과세 (NULL이면 일반 과세)
+  @Column({ name: 'tax_free_until', type: 'date', nullable: true })
+  taxFreeUntil: string | null;
+
+  @Column({ name: 'gov_matching', type: 'boolean', default: false })
+  govMatching: boolean;
+
+  @Column({ type: 'text', nullable: true })
+  note: string | null;
+
   @OneToMany(() => SavingsOption, (option) => option.product)
   options: SavingsOption[];
 }

@@ -7,7 +7,13 @@ export type Maturity = {
 };
 
 /** 매달 같은 금액을 넣을 때 만기 수령액 (원 단위 반올림) */
-export function calcMaturity(monthly: number, months: number, ratePercent: number, type: 'S' | 'M'): Maturity {
+export function calcMaturity(
+  monthly: number,
+  months: number,
+  ratePercent: number,
+  type: 'S' | 'M',
+  taxFree = false, // 비과세 상품이면 이자소득세를 빼지 않음
+): Maturity {
   const r = ratePercent / 100;
   let interest = 0;
   if (type === 'S') {
@@ -20,6 +26,6 @@ export function calcMaturity(monthly: number, months: number, ratePercent: numbe
     }
   }
   interest = Math.round(interest);
-  const tax = Math.round(interest * TAX_RATE);
+  const tax = taxFree ? 0 : Math.round(interest * TAX_RATE);
   return { principal: monthly * months, interest, afterTaxInterest: interest - tax };
 }
