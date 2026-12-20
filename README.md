@@ -208,3 +208,14 @@ erDiagram
 - 뉴스: 각 언론사 RSS (제목·요약·원문 링크만 저장하고 본문은 저장하지 않아요)
 
 표시된 금리와 수령액은 참고용이며 실제 가입 조건에 따라 달라질 수 있어요.
+
+## 화면
+
+### 메인
+![메인 페이지](docs/images/home.png)
+
+### 적금 추천
+![적금 추천](docs/images/recommend.png)
+
+### 적금 상세
+![적금 상세](docs/images/savings-detail.png)

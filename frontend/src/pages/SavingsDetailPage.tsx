@@ -104,7 +104,7 @@ export default function SavingsDetailPage() {
   };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
       <div className="space-y-6 lg:col-span-2">
         <section className="rounded-2xl border border-brand-100 bg-white p-7">
           <div className="flex flex-wrap items-start gap-4">

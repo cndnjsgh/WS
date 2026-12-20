@@ -49,7 +49,7 @@ export default function InfoListPage() {
   const publishers = [...new Set((data?.items ?? []).map((n) => n.publisher))];
 
   return (
-    <div className="grid gap-6 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
       <div className="space-y-4 lg:col-span-2">
         <div className="flex items-baseline gap-3">
           <h1 className="text-2xl font-bold text-slate-900">금융 뉴스</h1>

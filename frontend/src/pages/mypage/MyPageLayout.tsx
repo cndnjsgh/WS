@@ -35,9 +35,10 @@ export default function MyPageLayout() {
   const context: MyPageContext = { summary, reloadSummary };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[220px_1fr]">
-      <aside className="h-fit rounded-2xl border border-brand-100 bg-white p-4">
-        <div className="flex items-center gap-3 px-2 pb-4">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
+      <aside className="h-fit rounded-2xl border border-brand-100 bg-white p-2 lg:p-4">
+        {/* 프로필은 넓은 화면에서만 (휴대폰은 메뉴를 한 줄 탭으로) */}
+        <div className="hidden items-center gap-3 px-2 pb-4 lg:flex">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-700">
             {me?.nickname.slice(0, 1)}
           </span>
@@ -49,14 +50,14 @@ export default function MyPageLayout() {
             <p className="truncate text-xs text-slate-400">{me?.email ?? '이메일 없음'}</p>
           </div>
         </div>
-        <nav className="flex flex-col gap-1 text-sm">
+        <nav className="flex gap-1 overflow-x-auto text-sm lg:flex-col lg:overflow-visible">
           {MENUS.map((m) => (
             <NavLink
               key={m.to}
               to={m.to}
               end
               className={({ isActive }) =>
-                `flex rounded-lg px-3 py-2.5 ${isActive ? 'bg-brand-100 text-brand-700' : 'text-slate-600 hover:bg-brand-50'}`
+                `flex shrink-0 gap-2 whitespace-nowrap rounded-lg px-3 py-2.5 ${isActive ? 'bg-brand-100 text-brand-700' : 'text-slate-600 hover:bg-brand-50'}`
               }
             >
               {m.label}
@@ -66,7 +67,7 @@ export default function MyPageLayout() {
           <NavLink
             to="/me/withdraw"
             className={({ isActive }) =>
-              `rounded-lg px-3 py-2.5 ${isActive ? 'bg-red-50 text-red-600' : 'text-red-500 hover:bg-red-50'}`
+              `shrink-0 whitespace-nowrap rounded-lg px-3 py-2.5 ${isActive ? 'bg-red-50 text-red-600' : 'text-red-500 hover:bg-red-50'}`
             }
           >
             회원 탈퇴

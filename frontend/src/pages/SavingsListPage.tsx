@@ -22,6 +22,7 @@ export default function SavingsListPage() {
   const [allBanks, setAllBanks] = useState<string[]>([]);
   const [bankSearch, setBankSearch] = useState('');
   const [showAllBanks, setShowAllBanks] = useState(false);
+  const [bankOpen, setBankOpen] = useState(false); // 휴대폰에서 은행 목록 펼치기
   const [data, setData] = useState<Page<SavingsListItem> | null>(null);
   const [error, setError] = useState('');
 
@@ -79,37 +80,53 @@ export default function SavingsListPage() {
   const shownBanks = showAllBanks || bankSearch ? filteredBanks : filteredBanks.slice(0, 8);
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[220px_1fr]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
       <aside className="h-fit rounded-2xl border border-brand-100 bg-white p-5 text-sm">
         <p className="mb-2 font-semibold text-slate-900">기간</p>
-        {TERMS.map((t) => (
-          <FilterCheck key={t} round label={`${t}개월`} checked={term === t} onClick={() => go({ term: t })} />
-        ))}
+        {/* 휴대폰에서는 기간 4개를 한 줄로 */}
+        <div className="grid grid-cols-4 lg:grid-cols-1">
+          {TERMS.map((t) => (
+            <FilterCheck key={t} round label={`${t}개월`} checked={term === t} onClick={() => go({ term: t })} />
+          ))}
+        </div>
 
-        <p className="mb-2 mt-5 font-semibold text-slate-900">은행</p>
-        <input
-          value={bankSearch}
-          onChange={(e) => setBankSearch(e.target.value)}
-          placeholder="은행 이름 검색"
-          className="mb-2 h-9 w-full rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-brand-400"
-        />
-        {shownBanks.map((b) => (
-          <FilterCheck key={b} label={b} checked={banks.includes(b)} onClick={() => toggleBank(b)} />
-        ))}
-        {!bankSearch && filteredBanks.length > 8 && (
-          <button
-            type="button"
-            onClick={() => setShowAllBanks((v) => !v)}
-            className="mt-1 text-xs text-slate-400 hover:text-brand-600"
-          >
-            {showAllBanks ? '접기' : `+ 은행 ${filteredBanks.length - 8}개 더 보기`}
-          </button>
-        )}
-        {banks.length > 0 && (
-          <button type="button" onClick={() => go({ banks: [] })} className="mt-3 block text-xs text-brand-600">
-            은행 선택 초기화
-          </button>
-        )}
+        {/* 휴대폰에서는 은행 목록을 접어두고 버튼으로 펼치기 */}
+        <button
+          type="button"
+          onClick={() => setBankOpen((v) => !v)}
+          className="mt-4 flex w-full items-center justify-between rounded-lg bg-brand-50 px-3 py-2 text-left lg:hidden"
+        >
+          <span className="font-semibold text-slate-900">
+            은행 선택{banks.length > 0 && <span className="ml-1 text-brand-600">{banks.length}</span>}
+          </span>
+          <span className={`text-slate-400 transition-transform ${bankOpen ? 'rotate-180' : ''}`}>▾</span>
+        </button>
+        <div className={bankOpen ? 'mt-3 lg:mt-0' : 'hidden lg:block'}>
+          <p className="mb-2 mt-5 hidden font-semibold text-slate-900 lg:block">은행</p>
+          <input
+            value={bankSearch}
+            onChange={(e) => setBankSearch(e.target.value)}
+            placeholder="은행 이름 검색"
+            className="mb-2 h-9 w-full rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-brand-400"
+          />
+          {shownBanks.map((b) => (
+            <FilterCheck key={b} label={b} checked={banks.includes(b)} onClick={() => toggleBank(b)} />
+          ))}
+          {!bankSearch && filteredBanks.length > 8 && (
+            <button
+              type="button"
+              onClick={() => setShowAllBanks((v) => !v)}
+              className="mt-1 text-xs text-slate-400 hover:text-brand-600"
+            >
+              {showAllBanks ? '접기' : `+ 은행 ${filteredBanks.length - 8}개 더 보기`}
+            </button>
+          )}
+          {banks.length > 0 && (
+            <button type="button" onClick={() => go({ banks: [] })} className="mt-3 block text-xs text-brand-600">
+              은행 선택 초기화
+            </button>
+          )}
+        </div>
       </aside>
 
       <div className="space-y-4">
@@ -129,7 +146,7 @@ export default function SavingsListPage() {
         ) : data.items.length === 0 ? (
           <Empty>조건에 맞는 적금이 없어요</Empty>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {data.items.map((s) => (
               <div
                 key={s.id}

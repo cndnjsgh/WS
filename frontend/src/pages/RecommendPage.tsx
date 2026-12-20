@@ -163,7 +163,7 @@ export default function RecommendPage() {
         </FilterRow>
 
         <FilterRow label="월 납입액">
-          <div className="col-span-2 flex items-center gap-2 sm:col-span-4">
+          <div className="col-span-2 flex flex-wrap items-center gap-2 sm:col-span-4">
             <div className="relative">
               <input
                 value={amountText}
@@ -178,15 +178,15 @@ export default function RecommendPage() {
               <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-500">원</span>
             </div>
             {amountError ? (
-              <span className="text-xs text-red-500">{amountError}</span>
+              <span className="whitespace-nowrap text-xs text-red-500">{amountError}</span>
             ) : (
-              <span className="text-xs text-slate-400">{toKorean(monthly)}</span>
+              <span className="whitespace-nowrap text-xs text-slate-400">{toKorean(monthly)}</span>
             )}
           </div>
         </FilterRow>
       </Card>
 
-      <div ref={listTopRef} className="mt-6 mb-3 flex scroll-mt-20 items-end">
+      <div ref={listTopRef} className="mt-6 mb-3 flex scroll-mt-28 flex-wrap items-end gap-y-2">
         <div>
           <p className="text-sm text-slate-700">
             추천 {result?.items.length ?? 0}개
@@ -232,7 +232,7 @@ export default function RecommendPage() {
 
 function FilterRow({ label, children, more }: { label: string; children: ReactNode; more?: ReactNode }) {
   return (
-    <div className="grid grid-cols-[84px_1fr_24px] items-start border-t border-slate-100 py-3 text-sm">
+    <div className="grid grid-cols-[84px_minmax(0,1fr)_24px] items-start border-t border-slate-100 py-3 text-sm">
       <span className="pt-0.5 font-medium text-slate-900">{label}</span>
       <div className="grid grid-cols-2 gap-y-2 sm:grid-cols-4">{children}</div>
       <div>{more}</div>
@@ -291,7 +291,7 @@ function ResultCard({ item, monthly, term }: { item: RecommendItem; monthly: num
         </div>
       </div>
 
-      <div className="ml-11 mt-2 space-y-0.5 text-xs text-slate-400">
+      <div className="ml-0 sm:ml-11 mt-2 space-y-0.5 text-xs text-slate-400">
         <p>
           가입 채널 {item.signupWay?.split(',').join(' · ') ?? '-'} · {item.intrRateTypeName} · {item.rsrvTypeName}
           {item.maxLimit !== null && ` · 월 최대 ${won(Math.floor(item.maxLimit / 10000))}만 원`}
@@ -302,19 +302,23 @@ function ResultCard({ item, monthly, term }: { item: RecommendItem; monthly: num
         </p>
       </div>
 
-      <div className="ml-11 mt-3 flex flex-wrap gap-x-6 gap-y-1 rounded-lg bg-brand-50 px-4 py-3 text-sm text-slate-500">
+      <div className="ml-0 sm:ml-11 mt-3 flex flex-wrap gap-x-6 gap-y-1 rounded-lg bg-brand-50 px-4 py-3 text-sm text-slate-500">
         <span>
-          세전 {won(m.principal)} + {won(m.interest)} ={' '}
-          <b className="font-medium text-slate-900">{won(m.principal + m.interest)}원</b>
+          세전 {won(m.principal)} + {won(m.interest)}{' '}
+          <span className="whitespace-nowrap">
+            = <b className="font-medium text-slate-900">{won(m.principal + m.interest)}원</b>
+          </span>
         </span>
         <span>
-          세후 {won(m.principal)} + {won(m.afterTaxInterest)} ={' '}
-          <b className="font-medium text-brand-600">{won(m.principal + m.afterTaxInterest)}원</b>
+          세후 {won(m.principal)} + {won(m.afterTaxInterest)}{' '}
+          <span className="whitespace-nowrap">
+            = <b className="font-medium text-brand-600">{won(m.principal + m.afterTaxInterest)}원</b>
+          </span>
         </span>
       </div>
 
       {hasPref && (
-        <div className="ml-11 mt-3 flex flex-wrap items-center gap-1.5">
+        <div className="ml-0 sm:ml-11 mt-3 flex flex-wrap items-center gap-1.5">
           <span className="text-xs text-slate-400">우대조건</span>
           {item.preferences.length > 0 ? (
             item.preferences.map((p, i) => (
@@ -331,7 +335,7 @@ function ResultCard({ item, monthly, term }: { item: RecommendItem; monthly: num
       )}
 
       {item.preferentialCondition && (
-        <details className="ml-11 mt-2 text-xs text-slate-400">
+        <details className="ml-0 sm:ml-11 mt-2 text-xs text-slate-400">
           <summary className="cursor-pointer">우대조건 원문 보기</summary>
           <p className="mt-1 whitespace-pre-wrap">{item.preferentialCondition}</p>
         </details>

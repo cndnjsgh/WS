@@ -76,7 +76,7 @@ export default function HomePage() {
             ))}
           </section>
 
-          <div className="grid gap-6 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
             <div className="space-y-6 lg:col-span-2">
               <SideCard title="12개월 수령액 TOP 5" sub="월 30만 원 · 세후 · 기본 금리 기준" moreTo="/recommend" moreLabel="전체 보기">
                 <ul>
@@ -107,7 +107,7 @@ export default function HomePage() {
                 </ul>
               </SideCard>
 
-              <div className="grid gap-6 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                 <SideCard title="금융 뉴스" moreTo="/info">
                   <ul>
                     {home.news.map((n) => (

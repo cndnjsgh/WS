@@ -66,11 +66,20 @@ export default function PostListPage() {
   };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
       <div className="space-y-4 lg:col-span-2">
-        <div className="flex items-baseline gap-3">
-          <h1 className="text-2xl font-bold text-slate-900">게시판</h1>
-          <p className="text-sm text-slate-400">적금과 재테크 이야기를 나눠요</p>
+        <div className="flex items-center gap-3">
+          <div className="flex min-w-0 flex-wrap items-baseline gap-x-3">
+            <h1 className="text-2xl font-bold text-slate-900">게시판</h1>
+            <p className="text-sm text-slate-400">적금과 재테크 이야기를 나눠요</p>
+          </div>
+          {/* 휴대폰에서는 글쓰기를 위로 (넓은 화면은 오른쪽 사이드바) */}
+          <Link
+            to="/posts/new"
+            className="ml-auto shrink-0 rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600 lg:hidden"
+          >
+            글쓰기
+          </Link>
         </div>
 
         <form onSubmit={onSearch} className="flex gap-2">
@@ -140,7 +149,7 @@ export default function PostListPage() {
       </div>
 
       <aside className="space-y-6">
-        <Link to="/posts/new" className="block rounded-xl bg-brand-500 py-3.5 text-center font-medium text-white hover:bg-brand-600">
+        <Link to="/posts/new" className="hidden rounded-xl bg-brand-500 py-3.5 lg:block text-center font-medium text-white hover:bg-brand-600">
           글쓰기
         </Link>
         <SideCard title="이번 주 인기글">

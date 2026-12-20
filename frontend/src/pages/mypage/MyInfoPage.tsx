@@ -27,7 +27,7 @@ export default function MyInfoPage() {
     <div className="space-y-6">
       <h1 className="text-2xl font-bold text-slate-900">내 정보</h1>
 
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-3 gap-2 sm:gap-4">
         <Stat label="북마크한 적금" value={summary?.bookmarkCount} unit="개" />
         <Stat label="내가 쓴 글" value={summary?.postCount} unit="개" />
         <Stat label="받은 좋아요" value={summary?.receivedLikes} unit="개" />
@@ -76,9 +76,9 @@ export default function MyInfoPage() {
 
 function Stat({ label, value, unit }: { label: string; value?: number; unit: string }) {
   return (
-    <div className="rounded-2xl border border-brand-100 bg-white p-5">
-      <p className="text-sm text-slate-400">{label}</p>
-      <p className="text-2xl font-bold text-brand-600">{value === undefined ? '-' : `${value}${unit}`}</p>
+    <div className="rounded-2xl border border-brand-100 bg-white p-3 sm:p-5">
+      <p className="text-xs text-slate-400 sm:text-sm">{label}</p>
+      <p className="mt-1 text-xl font-bold text-brand-600 sm:text-2xl">{value === undefined ? '-' : `${value}${unit}`}</p>
     </div>
   );
 }

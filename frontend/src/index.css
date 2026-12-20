@@ -16,4 +16,6 @@ body {
   background-color: var(--color-brand-50);
   color: var(--color-slate-800);
   -webkit-font-smoothing: antialiased;
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }

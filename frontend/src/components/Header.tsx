@@ -26,11 +26,12 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-10 border-b border-brand-100 bg-white/90 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
-        <Link to="/" className="text-xl font-extrabold tracking-tight text-brand-600">
+      {/* 휴대폰: 1줄 로고·계정, 2줄 메뉴(옆으로 밀기) / md 이상: 한 줄 */}
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 px-4 md:h-16 md:flex-nowrap">
+        <Link to="/" className="py-3 text-xl font-extrabold tracking-tight text-brand-600 md:py-0">
           WS
         </Link>
-        <nav className="flex gap-1 overflow-x-auto">
+        <nav className="order-last -mx-1 flex w-full gap-1 overflow-x-auto px-1 pb-2 md:order-none md:mx-0 md:w-auto md:px-0 md:pb-0">
           {menus.map((m) => (
             <NavLink key={m.to} to={m.to} className={linkClass}>
               {m.label}
@@ -41,7 +42,8 @@ export function Header() {
           {!loading &&
             (me ? (
               <>
-                <NavLink to="/me/bookmarks" className={linkClass}>
+                {/* 좁은 화면에서는 마이페이지 메뉴로 대신 */}
+                <NavLink to="/me/bookmarks" className={(p) => `hidden sm:inline-flex ${linkClass(p)}`}>
                   내 북마크
                 </NavLink>
                 <NavLink to="/me" end className={linkClass} title="마이페이지">

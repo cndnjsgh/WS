@@ -80,7 +80,7 @@ export default function PostDetailPage() {
   if (!post || post.id !== id) return <Loading />;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
       <div className="space-y-6 lg:col-span-2">
         <Link to="/posts" className="text-sm text-slate-400 hover:text-brand-600">
           ← 게시판
