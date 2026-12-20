@@ -13,5 +13,6 @@ import { RecommendService } from './recommend/recommend.service';
   imports: [TypeOrmModule.forFeature([SavingsProduct, SavingsOption, Bookmark]), AuthModule],
   controllers: [SavingsController],
   providers: [SavingsService, SavingsSyncService, RecommendService],
+  exports: [RecommendService],
 })
 export class SavingsModule {}

@@ -11,6 +11,8 @@ import { CommentsModule } from './comments/comments.module';
 import { LikesModule } from './likes/likes.module';
 import { SavingsModule } from './savings/savings.module';
 import { AuthModule } from './auth/auth.module';
+import { HomeModule } from './home/home.module';
+import { MypageModule } from './mypage/mypage.module';
 
 @Module({
   imports: [ConfigModule.forRoot({ isGlobal: true}),
@@ -35,6 +37,8 @@ import { AuthModule } from './auth/auth.module';
     LikesModule,
     SavingsModule,
     AuthModule,
+    HomeModule,
+    MypageModule,
   ],
   controllers: [AppController],
   providers: [AppService],

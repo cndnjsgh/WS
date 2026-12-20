@@ -9,9 +9,10 @@ export class InfoPostDto {
   description: string | null;
   likeCount: number;
   liked: boolean;
+  commentCount: number;
   publishedAt: Date;
 
-  static from(p: InfoPost, liked = false): InfoPostDto {
+  static from(p: InfoPost, liked = false, commentCount = 0): InfoPostDto {
     return {
       id: p.id,
       title: p.title,
@@ -20,6 +21,7 @@ export class InfoPostDto {
       description: p.description,
       likeCount: p.likeCount,
       liked,
+      commentCount,
       publishedAt: p.publishedAt,
     };
   }

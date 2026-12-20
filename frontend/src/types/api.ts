@@ -1,3 +1,4 @@
+// 백엔드 응답 DTO와 같은 모양
 export type Page<T> = {
   items: T[];
   total: number;
@@ -5,6 +6,9 @@ export type Page<T> = {
   totalPages: number;
 };
 
+export type IdResponse = { id: string };
+
+/* ---------- 게시판 ---------- */
 export type PostListItem = {
   id: string;
   title: string;
@@ -12,6 +16,8 @@ export type PostListItem = {
   authorIsAdmin: boolean;
   likeCount: number;
   liked: boolean;
+  viewCount: number;
+  commentCount: number;
   createdAt: string;
 };
 
@@ -24,11 +30,14 @@ export type PostDetail = {
   authorIsAdmin: boolean;
   likeCount: number;
   liked: boolean;
+  viewCount: number;
   createdAt: string;
   updatedAt: string | null;
 };
 
-export type IdResponse = { id: string };
+export type PostLink = { id: string; title: string; likeCount: number };
+
+export type PostNav = { prev: PostLink | null; next: PostLink | null; author: string; authorOthers: PostLink[] };
 
 export type LikeStatus = { liked: boolean; likeCount: number };
 
@@ -42,13 +51,23 @@ export type CommentItem = {
   createdAt: string;
 };
 
-export type SavingsListItem = { id: number; bankName: string; name: string; topRate: number | null };
+/* ---------- 적금 ---------- */
+export type PreferenceItem = { name: string; rate: number };
+
+export type SavingsListItem = {
+  id: number;
+  bankName: string;
+  name: string;
+  topRate: number | null;
+  baseRate: number | null;
+  bookmarked: boolean;
+};
 
 export type SavingsOption = {
   saveTerm: number;
   rsrvType: string;
   rsrvTypeName: string;
-  intrRateType: string;
+  intrRateType: 'S' | 'M';
   intrRateTypeName: string;
   baseRate: number | null;
   maxRate: number | null;
@@ -58,10 +77,12 @@ export type SavingsDetail = {
   id: number;
   bankName: string;
   name: string;
+  finGroup: '1금융권' | '2금융권';
   signupWay: string | null;
   signupEligibility: string;
   signupMember: string | null;
   preferentialCondition: string | null;
+  preferences: PreferenceItem[];
   maxLimit: number | null;
   startDay: string;
   endDay: string | null;
@@ -70,9 +91,14 @@ export type SavingsDetail = {
   options: SavingsOption[];
 };
 
-export type BookmarkItem = { productId: number; bankName: string; name: string; isActive: boolean; bookmarkedAt: string };
-
-export type PreferenceItem = { name: string; rate: number };
+export type BookmarkItem = {
+  productId: number;
+  bankName: string;
+  name: string;
+  isActive: boolean;
+  bookmarkedAt: string;
+  topRate: number | null;
+};
 
 export type RecommendItem = {
   rank: number;
@@ -100,6 +126,7 @@ export type RecommendItem = {
 
 export type RecommendResponse = { items: RecommendItem[]; excludedByLimit: number };
 
+/* ---------- 뉴스 ---------- */
 export type InfoPost = {
   id: string;
   title: string;
@@ -108,7 +135,44 @@ export type InfoPost = {
   description: string | null;
   likeCount: number;
   liked: boolean;
+  commentCount: number;
   publishedAt: string;
 };
 
-export type LinkedAuth = { provider: 'GOOGLE' | 'KAKAO' | 'NAVER'; linkedAt: string };
+/* ---------- 메인 ---------- */
+export type HomeResponse = {
+  productCount: number;
+  bestRates: { term: number; rate: number; productId: number; bankName: string; name: string }[];
+  top5: RecommendItem[];
+  news: { id: string; title: string; publisher: string; publishedAt: string }[];
+  newProducts: { productId: number; bankName: string; name: string; startDay: string; isNew: boolean }[];
+  popularPosts: PostLink[];
+  bookmarks: {
+    count: number;
+    items: { productId: number; bankName: string; name: string; isActive: boolean; topRate: number | null }[];
+  } | null;
+};
+
+/* ---------- 마이페이지 ---------- */
+export type LinkedAuth = { provider: 'GOOGLE' | 'KAKAO' | 'NAVER'; linkedAt: string; lastLoginAt: string | null };
+
+export type MySummary = { bookmarkCount: number; postCount: number; commentCount: number; receivedLikes: number };
+
+export type MyPost = {
+  id: string;
+  title: string;
+  likeCount: number;
+  commentCount: number;
+  createdAt: string;
+  updatedAt: string | null;
+};
+
+export type MyComment = {
+  id: string;
+  content: string;
+  edited: boolean;
+  createdAt: string;
+  target: 'post' | 'info';
+  postId: string;
+  postTitle: string;
+};

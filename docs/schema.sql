@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict fF2XPbQVcMRgZwvHOh33lRYk7voahHH8rMtiiodwmCFg8sJkwLTIj5dedfadGvI
+\restrict oW0o8UxMydwIZhCC1cYpuhFrncyfMBKzldXN5CVwO01NoQphsmYdybIv3AiFYM8
 
 -- Dumped from database version 16.16 (Debian 16.16-1.pgdg13+1)
 -- Dumped by pg_dump version 16.16 (Debian 16.16-1.pgdg13+1)
@@ -281,6 +281,7 @@ CREATE TABLE public.user_posts (
     like_count integer DEFAULT 0 NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone,
+    view_count integer DEFAULT 0 NOT NULL,
     CONSTRAINT check_user_post_like_count CHECK ((like_count >= 0))
 );
 
@@ -679,5 +680,5 @@ ALTER TABLE ONLY public.refresh_tokens
 -- PostgreSQL database dump complete
 --
 
-\unrestrict fF2XPbQVcMRgZwvHOh33lRYk7voahHH8rMtiiodwmCFg8sJkwLTIj5dedfadGvI
+\unrestrict oW0o8UxMydwIZhCC1cYpuhFrncyfMBKzldXN5CVwO01NoQphsmYdybIv3AiFYM8
 

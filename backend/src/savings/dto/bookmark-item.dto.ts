@@ -1,4 +1,11 @@
-export type BookmarkRow = { productId: number; bankName: string; name: string; isActive: boolean; bookmarkedAt: Date };
+export type BookmarkRow = {
+  productId: number;
+  bankName: string;
+  name: string;
+  isActive: boolean;
+  bookmarkedAt: Date;
+  topRate: number | null;
+};
 
 export class BookmarkItemDto {
   productId: number;
@@ -6,6 +13,7 @@ export class BookmarkItemDto {
   name: string;
   isActive: boolean;
   bookmarkedAt: Date;
+  topRate: number | null; // 12개월 최고 금리
 
   static from(r: BookmarkRow): BookmarkItemDto {
     return {
@@ -14,6 +22,7 @@ export class BookmarkItemDto {
       name: r.name,
       isActive: r.isActive,
       bookmarkedAt: r.bookmarkedAt,
+      topRate: r.topRate,
     };
   }
 }

@@ -23,15 +23,13 @@ export class InfoPostsService {
     else qb.orderBy('p.publishedAt', 'DESC').addOrderBy('p.id', 'DESC');
 
     const [rows, total] = await qb.getManyAndCount();
-    const liked = userId
-      ? await this.likes.likedIds(
-          userId,
-          'info',
-          rows.map((p) => p.id),
-        )
-      : new Set<string>();
+    const ids = rows.map((p) => p.id);
+    const [liked, comments] = await Promise.all([
+      userId ? this.likes.likedIds(userId, 'info', ids) : Promise.resolve(new Set<string>()),
+      this.commentCounts(ids),
+    ]);
     return PageResponseDto.of(
-      rows.map((p) => InfoPostDto.from(p, liked.has(p.id))),
+      rows.map((p) => InfoPostDto.from(p, liked.has(p.id), comments.get(p.id) ?? 0)),
       total,
       page,
     );
@@ -40,7 +38,22 @@ export class InfoPostsService {
   async get(id: string, userId: string | null): Promise<InfoPostDto> {
     const post = await this.repo.findOneBy({ id });
     if (!post) throw new NotFoundException('없는 글이에요');
-    const liked = userId ? (await this.likes.status(userId, 'info', id)).liked : false;
-    return InfoPostDto.from(post, liked);
+    const [liked, comments] = await Promise.all([
+      userId ? this.likes.status(userId, 'info', id).then((s) => s.liked) : Promise.resolve(false),
+      this.commentCounts([id]),
+    ]);
+    return InfoPostDto.from(post, liked, comments.get(id) ?? 0);
+  }
+
+  // 글 id별 댓글 수를 한 번의 쿼리로
+  private async commentCounts(ids: string[]): Promise<Map<string, number>> {
+    if (ids.length === 0) return new Map();
+    const rows: { id: string; count: number }[] = await this.repo.query(
+      `SELECT info_post_id::text AS id, COUNT(*)::int AS count
+       FROM comments WHERE info_post_id = ANY($1::bigint[])
+       GROUP BY info_post_id`,
+      [ids],
+    );
+    return new Map(rows.map((r) => [r.id, r.count]));
   }
 }

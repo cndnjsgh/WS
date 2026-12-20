@@ -171,13 +171,13 @@ export class AuthService {
     const me = await this.currentUser(req);
     if (!me) return res.redirect('/login');
 
-    const linked = `/me?linked=${provider.toLowerCase()}`;
+    const linked = `/me/accounts?linked=${provider.toLowerCase()}`;
     const owner = await this.authRepo.findOneBy({ provider, providerUserId: profile.id });
-    if (owner && owner.userId !== me.id) return res.redirect('/me?error=already_linked');
+    if (owner && owner.userId !== me.id) return res.redirect('/me/accounts?error=already_linked');
     if (owner) return res.redirect(linked); // 이미 내 계정에 연결됨
 
     const hasProvider = await this.authRepo.existsBy({ userId: me.id, provider });
-    if (hasProvider) return res.redirect('/me?error=provider_exists');
+    if (hasProvider) return res.redirect('/me/accounts?error=provider_exists');
 
     await this.authRepo.insert({ userId: me.id, provider, providerUserId: profile.id });
     return res.redirect(linked);
@@ -209,7 +209,7 @@ export class AuthService {
     // 재인증한 소셜 계정이 지금 로그인한 회원의 것인지 확인
     const auths = await this.authRepo.findBy({ userId: me.id });
     const reauthed = auths.find((a) => a.provider === provider.name && a.providerUserId === profile.id);
-    if (!reauthed) return res.redirect('/me?error=reauth_mismatch');
+    if (!reauthed) return res.redirect('/me/withdraw?error=reauth_mismatch');
 
     // 1. 소셜 연결 끊기 먼저: 재인증한 소셜은 방금 받은 토큰으로, 나머지 카카오는 어드민 키로
     await provider.unlink(profile.accessToken);

@@ -7,7 +7,9 @@ import { User } from '../users/user.entity';
 import { IdParamDto } from '../common/dto/id-param.dto';
 import { PageResponseDto } from '../common/dto/page-response.dto';
 import { ListSavingsQuery } from './dto/list-savings.query';
-import { SavingsListItemDto } from './dto/savings-list-item.dto';
+import { BankListDto, SavingsListItemDto } from './dto/savings-list-item.dto';
+import { SimilarSavingsQuery } from './dto/list-savings.query';
+import { PostLinkDto } from '../posts/dto/post-link.dto';
 import { SavingsDetailDto } from './dto/savings-detail.dto';
 import { BookmarkItemDto } from './dto/bookmark-item.dto';
 import { SyncResultDto } from './dto/sync-result.dto';
@@ -25,9 +27,16 @@ export class SavingsController {
     private recommender: RecommendService,
   ) {}
 
+  @UseGuards(OptionalAuthGuard)
   @Get('savings')
-  list(@Query() q: ListSavingsQuery): Promise<PageResponseDto<SavingsListItemDto>> {
-    return this.savings.list(q);
+  list(@CurrentUser() me: User | null, @Query() q: ListSavingsQuery): Promise<PageResponseDto<SavingsListItemDto>> {
+    return this.savings.list(q, me?.id ?? null);
+  }
+
+  // recommend처럼 savings/:id보다 위에
+  @Get('savings/banks')
+  banks(): Promise<BankListDto> {
+    return this.savings.banks();
   }
 
   // savings/:id보다 위에 있어야 'recommend'가 id로 잡히지 않음
@@ -40,6 +49,16 @@ export class SavingsController {
   @Get('savings/:id')
   get(@CurrentUser() me: User | null, @Param() { id }: IdParamDto): Promise<SavingsDetailDto> {
     return this.savings.get(id, me?.id ?? null);
+  }
+
+  @Get('savings/:id/similar')
+  similar(@Param() { id }: IdParamDto, @Query() q: SimilarSavingsQuery): Promise<SavingsListItemDto[]> {
+    return this.savings.similar(id, q.term);
+  }
+
+  @Get('savings/:id/posts')
+  relatedPosts(@Param() { id }: IdParamDto): Promise<PostLinkDto[]> {
+    return this.savings.relatedPosts(id);
   }
 
   @UseGuards(JwtAuthGuard)

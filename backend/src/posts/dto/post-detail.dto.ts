@@ -9,6 +9,7 @@ export class PostDetailDto {
   authorIsAdmin: boolean;
   likeCount: number;
   liked: boolean;
+  viewCount: number;
   createdAt: Date;
   updatedAt: Date | null;
 
@@ -22,6 +23,7 @@ export class PostDetailDto {
       authorIsAdmin: p.author?.role === 'ADMIN',
       likeCount: p.likeCount,
       liked,
+      viewCount: p.viewCount,
       createdAt: p.createdAt,
       updatedAt: p.updatedAt,
     };

@@ -94,7 +94,10 @@ export class AuthController {
     if (!savedState || savedState !== q.state) throw new UnauthorizedException('잘못된 로그인 요청이에요');
 
     // 소셜 화면에서 취소: 로그인이면 로그인 화면으로, 연결·탈퇴면 마이페이지로
-    if (q.error || !q.code) return res.redirect(purpose === 'login' ? '/login?error=cancelled' : '/me?error=cancelled');
+    if (q.error || !q.code) {
+      const back = { link: '/me/accounts', withdraw: '/me/withdraw' }[purpose as 'link' | 'withdraw'] ?? '/login';
+      return res.redirect(`${back}?error=cancelled`);
+    }
 
     const p = this.providers[provider];
     const profile = await p.getProfile(q.code);

@@ -26,7 +26,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-10 border-b border-brand-100 bg-white/90 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-5xl items-center gap-4 px-4">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
         <Link to="/" className="text-xl font-extrabold tracking-tight text-brand-600">
           WS
         </Link>

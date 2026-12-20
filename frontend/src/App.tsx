@@ -4,16 +4,21 @@ import { ProtectedRoute } from './auth/ProtectedRoute';
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
+import RecommendPage from './pages/RecommendPage';
 import PostListPage from './pages/PostListPage';
 import PostDetailPage from './pages/PostDetailPage';
 import PostFormPage from './pages/PostFormPage';
 import SavingsListPage from './pages/SavingsListPage';
 import SavingsDetailPage from './pages/SavingsDetailPage';
-import MyBookmarksPage from './pages/MyBookmarksPage';
-import RecommendPage from './pages/RecommendPage';
 import InfoListPage from './pages/InfoListPage';
 import InfoDetailPage from './pages/InfoDetailPage';
-import MyPage from './pages/MyPage';
+import MyPageLayout from './pages/mypage/MyPageLayout';
+import MyInfoPage from './pages/mypage/MyInfoPage';
+import MyBookmarksPage from './pages/mypage/MyBookmarksPage';
+import MyPostsPage from './pages/mypage/MyPostsPage';
+import MyCommentsPage from './pages/mypage/MyCommentsPage';
+import MyAccountsPage from './pages/mypage/MyAccountsPage';
+import WithdrawPage from './pages/mypage/WithdrawPage';
 
 export default function App() {
   return (
@@ -31,8 +36,14 @@ export default function App() {
         <Route path="/savings/:id" element={<SavingsDetailPage />} />
         <Route path="/info" element={<InfoListPage />} />
         <Route path="/info/:id" element={<InfoDetailPage />} />
-        <Route path="/me" element={<ProtectedRoute><MyPage /></ProtectedRoute>} />
-        <Route path="/me/bookmarks" element={<ProtectedRoute><MyBookmarksPage /></ProtectedRoute>} />
+        <Route path="/me" element={<ProtectedRoute><MyPageLayout /></ProtectedRoute>}>
+          <Route index element={<MyInfoPage />} />
+          <Route path="bookmarks" element={<MyBookmarksPage />} />
+          <Route path="posts" element={<MyPostsPage />} />
+          <Route path="comments" element={<MyCommentsPage />} />
+          <Route path="accounts" element={<MyAccountsPage />} />
+          <Route path="withdraw" element={<WithdrawPage />} />
+        </Route>
       </Route>
     </Routes>
   );

@@ -11,6 +11,7 @@ import { UpdatePostDto } from './dto/update-post.dto';
 import { ListPostsQuery } from './dto/list-posts.query';
 import { PostDetailDto } from './dto/post-detail.dto';
 import { PostListItemDto } from './dto/post-list-item.dto';
+import { PostLinkDto, PostNavDto } from './dto/post-link.dto';
 import { PostsService } from './posts.service';
 
 @Controller('posts')
@@ -21,6 +22,17 @@ export class PostsController {
   @Get()
   list(@CurrentUser() me: User | null, @Query() q: ListPostsQuery): Promise<PageResponseDto<PostListItemDto>> {
     return this.posts.list(q, me?.id ?? null);
+  }
+
+  // ':id'보다 위에 있어야 'popular'가 글 번호로 잡히지 않음
+  @Get('popular')
+  popular(): Promise<PostLinkDto[]> {
+    return this.posts.popular();
+  }
+
+  @Get(':id/nav')
+  nav(@Param() { id }: IdParamDto): Promise<PostNavDto> {
+    return this.posts.nav(id);
   }
 
   @UseGuards(OptionalAuthGuard)
