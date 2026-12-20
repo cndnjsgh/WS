@@ -6,6 +6,7 @@ import { parsePreferences } from './recommend/preference-parser';
 
 // 금감원 API 응답 한 줄 (필요한 필드만)
 export type FssBase = {
+  fin_co_no: string;
   fin_prdt_cd: string;
   kor_co_nm: string;
   fin_prdt_nm: string;
@@ -19,6 +20,7 @@ export type FssBase = {
 };
 
 export type FssOption = {
+  fin_co_no: string;
   fin_prdt_cd: string;
   save_trm: string | number;
   rsrv_type: string;
@@ -35,6 +37,7 @@ const toNumeric = (v: string | number | null | undefined) => (v === null || v ==
 
 export function toProduct(b: FssBase, finGroup: string): QueryDeepPartialEntity<SavingsProduct> {
   return {
+    finCoNo: b.fin_co_no,
     finProductCode: b.fin_prdt_cd,
     bankName: b.kor_co_nm,
     finProductName: b.fin_prdt_nm,

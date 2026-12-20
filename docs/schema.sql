@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict uAfnodmlKBjO6Vr9nvkKkddIiyWM7AFb2apl1aFAUt2mUKgI7On3loDv22agNde
+\restrict fF2XPbQVcMRgZwvHOh33lRYk7voahHH8rMtiiodwmCFg8sJkwLTIj5dedfadGvI
 
 -- Dumped from database version 16.16 (Debian 16.16-1.pgdg13+1)
 -- Dumped by pg_dump version 16.16 (Debian 16.16-1.pgdg13+1)
@@ -219,6 +219,7 @@ CREATE TABLE public.savings_products (
     fin_group character varying(6) DEFAULT '020000'::character varying NOT NULL,
     targets text[] DEFAULT '{}'::text[] NOT NULL,
     preferences jsonb DEFAULT '[]'::jsonb NOT NULL,
+    fin_co_no character varying(20) NOT NULL,
     CONSTRAINT check_fin_group CHECK (((fin_group)::text = ANY ((ARRAY['020000'::character varying, '030300'::character varying])::text[]))),
     CONSTRAINT check_savings_max_limit CHECK (((max_limit IS NULL) OR (max_limit >= 0))),
     CONSTRAINT check_savings_period CHECK (((end_day IS NULL) OR (end_day >= start_day)))
@@ -449,11 +450,11 @@ ALTER TABLE ONLY public.savings_options
 
 
 --
--- Name: savings_products uq_savings_products_code; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: savings_products uq_savings_products_co_code; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.savings_products
-    ADD CONSTRAINT uq_savings_products_code UNIQUE (fin_product_code);
+    ADD CONSTRAINT uq_savings_products_co_code UNIQUE (fin_co_no, fin_product_code);
 
 
 --
@@ -678,5 +679,5 @@ ALTER TABLE ONLY public.refresh_tokens
 -- PostgreSQL database dump complete
 --
 
-\unrestrict uAfnodmlKBjO6Vr9nvkKkddIiyWM7AFb2apl1aFAUt2mUKgI7On3loDv22agNde
+\unrestrict fF2XPbQVcMRgZwvHOh33lRYk7voahHH8rMtiiodwmCFg8sJkwLTIj5dedfadGvI
 

@@ -7,6 +7,9 @@ import { SavingsOption } from './savings-option.entity';
 import { SyncResultDto } from './dto/sync-result.dto';
 import { FssBase, FssOption, toOption, toProduct } from './savings-mapper';
 
+// 상품 하나를 가리키는 키: 금융회사 코드 + 상품 코드
+const productKey = (coNo: string, code: string) => `${coNo}|${code}`;
+
 type FssResponse = {
   result: {
     err_cd: string;
@@ -60,16 +63,16 @@ export class SavingsSyncService {
 
     return this.ds.transaction(async (m) => {
       // 1. 상품 UPSERT (이번에 받은 상품은 판매 중)
-      await m.upsert(SavingsProduct, base.map(({ b, group }) => toProduct(b, group)), ['finProductCode']);
+      await m.upsert(SavingsProduct, base.map(({ b, group }) => toProduct(b, group)), ['finCoNo', 'finProductCode']);
 
-      // 2. 상품 코드 → 우리 DB id
-      const products = await m.find(SavingsProduct, { select: { id: true, finProductCode: true } });
-      const idByCode = new Map(products.map((p) => [p.finProductCode, p.id]));
+      // 2. (금융회사 코드, 상품 코드) → 우리 DB id
+      const products = await m.find(SavingsProduct, { select: { id: true, finCoNo: true, finProductCode: true } });
+      const idByKey = new Map(products.map((p) => [productKey(p.finCoNo, p.finProductCode), p.id]));
 
       // 3. 옵션 UPSERT
       const rows = options
-        .filter((o) => idByCode.has(o.fin_prdt_cd))
-        .map((o) => toOption(o, idByCode.get(o.fin_prdt_cd)!));
+        .filter((o) => idByKey.has(productKey(o.fin_co_no, o.fin_prdt_cd)))
+        .map((o) => toOption(o, idByKey.get(productKey(o.fin_co_no, o.fin_prdt_cd))!));
       await m.upsert(SavingsOption, rows, ['productId', 'saveTerm', 'rsrvType', 'intrRateType']);
 
       // 4. 이번 응답에 없는 상품은 판매 종료
@@ -78,7 +81,9 @@ export class SavingsSyncService {
         .update(SavingsProduct)
         .set({ isActive: false })
         .where('is_active = true')
-        .andWhere('fin_product_code <> ALL(:codes)', { codes: base.map(({ b }) => b.fin_prdt_cd) })
+        .andWhere("(fin_co_no || '|' || fin_product_code) <> ALL(:keys)", {
+          keys: base.map(({ b }) => productKey(b.fin_co_no, b.fin_prdt_cd)),
+        })
         .execute();
 
       return { upserted: base.length, deactivated: result.affected ?? 0 };

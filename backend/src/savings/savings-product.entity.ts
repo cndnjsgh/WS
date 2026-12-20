@@ -7,6 +7,10 @@ export class SavingsProduct {
   @PrimaryGeneratedColumn('identity', { type: 'int', generatedIdentity: 'BY DEFAULT' })
   id: number;
 
+  // 금융회사 코드: 저축은행끼리 상품 코드가 겹쳐서 (fin_co_no, fin_product_code)로 상품을 구분
+  @Column({ name: 'fin_co_no', type: 'varchar', length: 20 })
+  finCoNo: string;
+
   @Column({ name: 'fin_product_code', type: 'varchar', length: 50 })
   finProductCode: string;
 
