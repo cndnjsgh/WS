@@ -19,6 +19,7 @@ import MyPostsPage from './pages/mypage/MyPostsPage';
 import MyCommentsPage from './pages/mypage/MyCommentsPage';
 import MyAccountsPage from './pages/mypage/MyAccountsPage';
 import WithdrawPage from './pages/mypage/WithdrawPage';
+import NotFoundPage from './pages/NotFoundPage';
 
 export default function App() {
   return (
@@ -44,6 +45,7 @@ export default function App() {
           <Route path="accounts" element={<MyAccountsPage />} />
           <Route path="withdraw" element={<WithdrawPage />} />
         </Route>
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
   );

@@ -1,4 +1,5 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { User } from '../users/user.entity';
@@ -17,6 +18,7 @@ export class CommentsController {
     return this.comments.list('user', id);
   }
 
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @UseGuards(JwtAuthGuard)
   @Post('posts/:id/comments')
   create(@CurrentUser() me: User, @Param() { id }: IdParamDto, @Body() dto: CommentDto): Promise<IdResponseDto> {
@@ -28,6 +30,7 @@ export class CommentsController {
     return this.comments.list('info', id);
   }
 
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @UseGuards(JwtAuthGuard)
   @Post('info-posts/:id/comments')
   createInfo(@CurrentUser() me: User, @Param() { id }: IdParamDto, @Body() dto: CommentDto): Promise<IdResponseDto> {

@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { LikeStatusDto } from './dto/like-status.dto';
+import { LikeMismatchDto } from './dto/like-mismatch.dto';
 
 export type LikeTarget = 'user' | 'info';
 
@@ -52,6 +53,19 @@ export class LikesService {
     );
     if (!row) throw new NotFoundException('없는 글이에요');
     return LikeStatusDto.from(row);
+  }
+
+  // 저장된 like_count와 실제 좋아요 수가 다른 글 (게시글·정보글 모두)
+  async mismatches(): Promise<LikeMismatchDto[]> {
+    return this.ds.query(
+      `SELECT 'user' AS target, p.id::text AS "postId", p.like_count AS "likeCount", COUNT(l.id)::int AS actual
+       FROM user_posts p LEFT JOIN post_likes l ON l.user_post_id = p.id
+       GROUP BY p.id HAVING p.like_count <> COUNT(l.id)
+       UNION ALL
+       SELECT 'info', p.id::text, p.like_count, COUNT(l.id)::int
+       FROM info_posts p LEFT JOIN post_likes l ON l.info_post_id = p.id
+       GROUP BY p.id HAVING p.like_count <> COUNT(l.id)`,
+    );
   }
 
   async likedIds(userId: string, target: LikeTarget, postIds: string[]): Promise<Set<string>> {

@@ -1,0 +1,210 @@
+# WS
+
+**월 납입액과 기간만 넣으면, 은행·저축은행 적금을 세후 만기 수령액 순으로 추천해 주는 서비스**예요. 적금 비교, 금융 뉴스, 게시판도 함께 있어요.
+
+## 주요 기능
+
+| 기능 | 내용 |
+| --- | --- |
+| 적금 추천 | 적립 방식·기간·가입 대상·월 납입액으로 걸러서 **세후 수령액 순** 순위. 우대조건 버튼을 누르면 금리와 수령액을 화면에서 바로 다시 계산 |
+| 적금 비교 | 금융감독원 공시 API에서 은행(1금융권)·저축은행(2금융권) 적금을 매일 오전 6시에 자동 수집. 기간·은행 여러 개 필터, 상세의 기간별 금리와 수령액 계산기, 북마크 |
+| 금융 뉴스 | 경제 RSS 3곳에서 1시간마다 기사 수집 (제목·요약·원문 링크만 저장). 좋아요·댓글 |
+| 게시판 | 글 CRUD, 검색, 조회수, 좋아요, 댓글, 이번 주 인기글, 이전·다음 글 |
+| 회원 | 구글·카카오 소셜 로그인, 한 계정에 여러 소셜 연결·해제, 재인증 후 탈퇴 |
+| 마이페이지 | 활동 요약, 내 북마크·글·댓글, 계정 연결, 회원 탈퇴 |
+| 관리 | 관리자만 쓰는 적금 동기화·뉴스 수집·좋아요 정합성 검사 API |
+
+## 기술 스택
+
+- **백엔드**: Nest.js, TypeORM, PostgreSQL 16 (Docker), class-validator, @nestjs/schedule, @nestjs/throttler, helmet
+- **프론트엔드**: React, Vite, TypeScript, React Router, Tailwind CSS, axios
+- **외부 연동**: 금융감독원 금융상품통합비교공시 API, 구글·카카오 OAuth, 언론사 RSS
+
+## 실행 방법
+
+필요한 것: Node.js 22 이상, Docker Desktop
+
+```bash
+# 1. 환경 변수 파일 만들기 (예시를 복사해서 값 채우기)
+cp .env.example .env                  # DB_PASSWORD (docker compose가 읽음)
+cp backend/.env.example backend/.env  # DB_PASSWORD는 위와 같은 값으로
+
+# 2. DB 실행 (PostgreSQL이 localhost:5433에 떠요)
+docker compose up -d
+
+# 3. 백엔드: 패키지 설치 → 테이블 만들기 → 실행 (http://localhost:3000/api)
+cd backend
+npm install
+npm run migration:run
+npm run start:dev
+
+# 4. 프론트엔드: 새 터미널에서 (http://localhost:5173)
+cd frontend
+npm install
+npm run dev
+```
+
+`backend/.env`에 넣는 값
+
+| 이름 | 내용 |
+| --- | --- |
+| `DB_*` | DB 접속 정보 (`DB_PORT=5433`) |
+| `JWT_SECRET` | 로그인 토큰 서명용 긴 무작위 문자열 (`node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`) |
+| `GOOGLE_*` | Google Cloud 콘솔의 OAuth 클라이언트 (리디렉션 URI: `http://localhost:5173/api/auth/google/callback`) |
+| `KAKAO_*` | 카카오 개발자 콘솔의 REST API 키, Client Secret, 어드민 키 (리디렉션 URI: `http://localhost:5173/api/auth/kakao/callback`) |
+| `FSS_API_KEY` | finlife.fss.or.kr 오픈 API 인증키 |
+| `INFO_FEEDS` | 쉼표로 구분한 RSS 주소 (예시 파일에 3개가 들어 있어요) |
+
+처음에는 적금·뉴스 데이터가 비어 있어요. 가입한 뒤 내 계정을 관리자로 바꾸고 수동으로 한 번 수집하면 돼요.
+
+```bash
+docker exec -it ws-postgres psql -U ws_app -d ws -c "UPDATE users SET role = 'ADMIN' WHERE nickname = '내닉네임';"
+# 그다음 로그인한 브라우저 콘솔에서
+fetch('/api/admin/savings/sync', { method: 'POST' })
+fetch('/api/admin/info-posts/collect', { method: 'POST' })
+```
+
+검사 명령
+
+```bash
+cd backend && npm run lint && npm run build && npm test   # 단위 테스트 (이자 계산, 가입 대상 분류, 우대조건 분석)
+cd frontend && npm run lint && npm run build
+```
+
+## 프로젝트 구조
+
+```
+WS/
+├─ docker-compose.yml       PostgreSQL
+├─ docs/schema.sql          현재 DB 구조 (마이그레이션 결과를 pg_dump로 뽑은 것)
+├─ backend/src
+│  ├─ auth/                 소셜 로그인(providers/), JWT 쿠키, 가드, 계정 연결·탈퇴
+│  ├─ users/  posts/  comments/  likes/  info-posts/
+│  ├─ savings/              동기화, 조회·북마크, recommend/(분류·분석·이자 계산·추천)
+│  ├─ home/  mypage/        화면용 묶음 API
+│  ├─ common/               공통 DTO, 오류 필터
+│  └─ database/migrations/  DB 변경 기록
+└─ frontend/src
+   ├─ pages/  pages/mypage/
+   ├─ components/  components/ui/
+   └─ api/  auth/  types/  utils/
+```
+
+## ERD
+
+```mermaid
+erDiagram
+  users ||--o{ user_auths : "로그인 수단"
+  users ||--o{ refresh_tokens : "로그인 유지"
+  users ||--o{ user_posts : "작성"
+  users ||--o{ comments : "작성"
+  users ||--o{ post_likes : "좋아요"
+  users ||--o{ bookmarks : "북마크"
+  user_posts ||--o{ comments : "CASCADE"
+  user_posts ||--o{ post_likes : "CASCADE"
+  info_posts ||--o{ comments : "CASCADE"
+  info_posts ||--o{ post_likes : "CASCADE"
+  savings_products ||--o{ savings_options : "기간·유형별 금리"
+  savings_products ||--o{ bookmarks : "북마크됨"
+
+  users {
+    bigint id PK
+    varchar nickname "탈퇴 시 NULL"
+    varchar email "탈퇴 시 NULL"
+    varchar role "USER | ADMIN"
+    timestamptz deleted_at
+  }
+  user_auths {
+    bigint id PK
+    bigint user_id FK
+    varchar provider "GOOGLE | KAKAO"
+    varchar provider_user_id
+    timestamptz last_login_at
+  }
+  refresh_tokens {
+    bigint id PK
+    bigint user_id FK
+    char token_hash "sha256"
+    timestamptz expires_at
+  }
+  user_posts {
+    bigint id PK
+    bigint user_id FK
+    varchar title
+    text content
+    int like_count
+    int view_count
+  }
+  info_posts {
+    bigint id PK
+    text url UK
+    varchar title
+    varchar publisher
+    int like_count
+    timestamptz published_at
+  }
+  comments {
+    bigint id PK
+    bigint user_id FK
+    bigint user_post_id FK "둘 중 하나만"
+    bigint info_post_id FK "둘 중 하나만"
+    text content
+  }
+  post_likes {
+    bigint id PK
+    bigint user_id FK
+    bigint user_post_id FK "둘 중 하나만"
+    bigint info_post_id FK "둘 중 하나만"
+  }
+  savings_products {
+    int id PK
+    varchar fin_co_no "UK(fin_co_no, fin_product_code)"
+    varchar fin_product_code
+    varchar bank_name
+    varchar fin_group "020000 은행 | 030300 저축은행"
+    text_array targets "가입 대상 분류"
+    jsonb preferences "우대조건 분석"
+    boolean is_active
+  }
+  savings_options {
+    int id PK
+    int product_id FK
+    int save_term
+    char rsrv_type "S 정액 | F 자유"
+    char intr_rate_type "S 단리 | M 복리"
+    numeric base_rate
+    numeric max_rate
+  }
+  bookmarks {
+    bigint id PK
+    bigint user_id FK
+    int product_id FK
+  }
+```
+
+## 설계 결정
+
+- **users와 user_auths를 나눈 이유**: 한 사람이 구글·카카오를 모두 연결할 수 있게, 회원 정보(닉네임·권한)와 로그인 수단(소셜 종류·소셜 ID)을 분리했어요. `UNIQUE(provider, provider_user_id)`로 한 소셜 계정이 두 회원에 붙지 않게, `UNIQUE(user_id, provider)`로 한 회원에 같은 소셜이 두 개 붙지 않게 막아요.
+- **탈퇴 시 삭제 대신 익명화**: 회원 행을 지우면 글과 댓글이 같이 사라지거나 외래키가 깨져요. 그래서 닉네임·이메일을 NULL로 지우고 `deleted_at`만 남겨, 글과 댓글은 "(탈퇴한 회원)"으로 보여요. 로그인 수단·북마크·토큰은 한 트랜잭션으로 지워서 같은 소셜 계정으로 다시 가입할 수 있어요. 닉네임 UNIQUE는 `WHERE deleted_at IS NULL` 부분 인덱스라 탈퇴한 사람의 닉네임을 다른 사람이 쓸 수 있어요.
+- **like_count를 저장하고 CTE로 갱신**: 목록을 인기순으로 정렬할 때마다 좋아요를 세면 느려서 글에 개수를 저장했어요. `INSERT ... ON CONFLICT DO NOTHING RETURNING`과 `UPDATE`를 한 문장(CTE)으로 묶어, **실제로 추가·삭제된 경우에만** 개수가 바뀌어요. 버튼을 연타해도 개수가 틀어지지 않고, 관리자 API(`GET /admin/check/likes`)로 정합성을 확인할 수 있어요.
+- **트리거를 쓰지 않은 이유**: 개수 갱신 규칙을 DB 트리거에 숨기면 코드만 보고는 동작을 알 수 없고 테스트하기도 어려워요. 같은 효과를 애플리케이션의 SQL 한 문장으로 얻을 수 있어서 코드에 두었어요.
+- **판매 종료 상품을 지우지 않는 이유**: 공시에서 빠진 상품을 지우면 그 상품을 북마크한 기록이 깨져요. `is_active = false`로만 바꿔서 비교 목록에서는 빠지고, 북마크에는 "판매 종료"로 남아요. 다시 공시되면 동기화 때 판매 중으로 돌아와요.
+- **상품을 (금융회사 코드, 상품 코드)로 구분**: 저축은행끼리 같은 상품 코드(`310001` 등)를 함께 써서, 상품 코드만으로는 상품이 하나로 정해지지 않았어요.
+- **로그인 토큰은 httpOnly 쿠키**: 자바스크립트가 토큰을 읽을 수 없게 해서 XSS로 토큰이 새는 것을 막아요. access 토큰은 15분, refresh 토큰은 14일이고 DB에는 sha256 해시만 저장해요. 401이 오면 프론트가 자동으로 한 번 갱신해요.
+- **응답은 항상 DTO**: 엔티티를 그대로 내보내지 않아서 DB 구조가 API 모양에 묶이지 않고, 오류는 모두 `{ statusCode, message }` 한 가지 모양이에요.
+- **이자 계산을 단위 테스트로 검증**: 적금은 매달 넣은 돈마다 예치 기간이 달라서 "원금 × 금리"로 계산하면 틀려요. 단리·월복리·세금(15.4%) 계산과 가입 대상 분류, 우대조건 분석을 Jest 테스트로 고정했어요 (`npm test`).
+
+## 알려진 한계와 개선할 점
+
+- **1인 1계정을 보장하지 않음**: 소셜 로그인만 쓰기 때문에, 서로 다른 구글·카카오 계정이면 같은 사람도 여러 번 가입할 수 있어요. 이메일이 같으면 가입을 막지만, 이메일이 없거나 다르면 구분할 수 없어요.
+- **구글 연결 해제 시 구글 쪽 연결이 남음**: 구글 토큰을 저장하지 않아서, 마이페이지에서 구글을 해제해도 구글 계정 설정의 "연결된 앱"에는 남아 있어요. 사용자가 구글 계정 설정에서 직접 끊을 수 있어요. (탈퇴할 때 구글로 재인증한 경우에는 그때 받은 토큰으로 끊어요.)
+- **가입 대상·우대조건은 문장 분석 결과**: 금감원 API가 자유 문장으로 주기 때문에 키워드로 분류해요. 100% 정확하지 않아서 화면에 원문도 함께 보여주고, 적용 금리는 상품의 최고 금리를 넘지 않게 막아요.
+- **조회수는 새로고침할 때마다 올라감**: 같은 사람의 반복 조회를 막지 않아요.
+- **최고 한도의 의미**: 금감원 문서의 "최고한도"가 월 한도인지 총액 한도인지 상품마다 다를 수 있어, 추천에서는 월 납입액과 비교해요.
+
+## 데이터 출처
+
+- 적금: 금융감독원 금융상품통합비교공시 오픈 API
+- 뉴스: 각 언론사 RSS (제목·요약·원문 링크만 저장하고 본문은 저장하지 않아요)
+
+표시된 금리와 수령액은 참고용이며 실제 가입 조건에 따라 달라질 수 있어요.

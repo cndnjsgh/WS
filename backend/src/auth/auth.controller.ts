@@ -11,6 +11,7 @@ import {
   UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { randomBytes } from 'crypto';
 import type { Request, Response } from 'express';
 import { AuthService } from './auth.service';
@@ -45,6 +46,7 @@ export class AuthController {
     return MeResponseDto.from(me);
   }
 
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @Post('signup')
   signup(
     @Body() dto: SignupDto,
@@ -67,6 +69,7 @@ export class AuthController {
   }
 
   // 소셜 로그인 시작 (구글·카카오 공통). purpose: login(기본) / link(계정 연결) / withdraw(탈퇴 재인증)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @Get(':provider')
   async start(
     @Param() { provider }: ProviderParamDto,
