@@ -3,7 +3,13 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { User } from '../users/user.entity';
 import { PageResponseDto } from '../common/dto/page-response.dto';
-import { MyCommentDto, MyCommentsQuery, MyPostDto, MyPostsQuery, MySummaryDto } from './dto/mypage.dto';
+import {
+  MyCommentDto,
+  MyCommentsQuery,
+  MyPostDto,
+  MyPostsQuery,
+  MySummaryDto,
+} from './dto/mypage.dto';
 import { MypageService } from './mypage.service';
 
 @Controller('me')
@@ -17,12 +23,18 @@ export class MypageController {
   }
 
   @Get('posts')
-  posts(@CurrentUser() me: User, @Query() q: MyPostsQuery): Promise<PageResponseDto<MyPostDto>> {
+  posts(
+    @CurrentUser() me: User,
+    @Query() q: MyPostsQuery,
+  ): Promise<PageResponseDto<MyPostDto>> {
     return this.mypage.posts(me.id, q);
   }
 
   @Get('comments')
-  comments(@CurrentUser() me: User, @Query() q: MyCommentsQuery): Promise<PageResponseDto<MyCommentDto>> {
+  comments(
+    @CurrentUser() me: User,
+    @Query() q: MyCommentsQuery,
+  ): Promise<PageResponseDto<MyCommentDto>> {
     return this.mypage.comments(me.id, q);
   }
 }

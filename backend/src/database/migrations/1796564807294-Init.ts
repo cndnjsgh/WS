@@ -1,8 +1,7 @@
-import { MigrationInterface, QueryRunner } from "typeorm";
+import { MigrationInterface, QueryRunner } from 'typeorm';
 
 export class Init1796564807294 implements MigrationInterface {
-
-    public async up(queryRunner: QueryRunner): Promise<void> {
+  public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`
         CREATE TABLE public.bookmarks (
     id bigint NOT NULL,
@@ -300,14 +299,13 @@ ALTER TABLE ONLY public.user_posts
 CREATE INDEX idx_bookmarks_product_id ON public.bookmarks USING btree (product_id);
 
         `);
-    }
+  }
 
-    public async down(queryRunner: QueryRunner): Promise<void> {
-        await queryRunner.query(`
+  public async down(queryRunner: QueryRunner): Promise<void> {
+    await queryRunner.query(`
           DROP TABLE IF EXISTS bookmarks,
             savings_options, savings_products,
       post_likes, comments, info_posts, user_posts, user_auths, users CASCADE;
-            `)
-    }
-
+            `);
+  }
 }

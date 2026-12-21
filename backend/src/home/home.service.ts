@@ -4,7 +4,13 @@ import { RecommendService } from '../savings/recommend/recommend.service';
 import { RecommendSavingsQuery } from '../savings/dto/recommend-savings.query';
 import { POPULAR_POSTS_SQL } from '../posts/posts.service';
 import { PostLinkDto } from '../posts/dto/post-link.dto';
-import { BestRateDto, HomeBookmarkDto, HomeNewsDto, HomeResponseDto, NewProductDto } from './dto/home-response.dto';
+import {
+  BestRateDto,
+  HomeBookmarkDto,
+  HomeNewsDto,
+  HomeResponseDto,
+  NewProductDto,
+} from './dto/home-response.dto';
 
 const BEST_RATES_SQL = `
   SELECT DISTINCT ON (o.save_term)
@@ -24,10 +30,24 @@ export class HomeService {
   ) {}
 
   async home(userId: string | null): Promise<HomeResponseDto> {
-    const top5Query = Object.assign(new RecommendSavingsQuery(), { monthly: 300000, term: 12, sort: 'total' as const });
+    const top5Query = Object.assign(new RecommendSavingsQuery(), {
+      monthly: 300000,
+      term: 12,
+      sort: 'total' as const,
+    });
 
-    const [[{ count }], bestRates, recommend, news, newProducts, popularPosts, bookmarks] = await Promise.all([
-      this.ds.query(`SELECT COUNT(*)::int AS count FROM savings_products WHERE is_active`) as Promise<{ count: number }[]>,
+    const [
+      [{ count }],
+      bestRates,
+      recommend,
+      news,
+      newProducts,
+      popularPosts,
+      bookmarks,
+    ] = await Promise.all([
+      this.ds.query(
+        `SELECT COUNT(*)::int AS count FROM savings_products WHERE is_active`,
+      ) as Promise<{ count: number }[]>,
       this.ds.query(BEST_RATES_SQL) as Promise<BestRateDto[]>,
       this.recommender.recommend(top5Query),
       this.ds.query(
@@ -56,11 +76,17 @@ export class HomeService {
     };
   }
 
-  private async myBookmarks(userId: string): Promise<{ count: number; items: HomeBookmarkDto[] }> {
-    const [[{ count }], items]: [{ count: number }[], HomeBookmarkDto[]] = await Promise.all([
-      this.ds.query(`SELECT COUNT(*)::int AS count FROM bookmarks WHERE user_id = $1`, [userId]),
-      this.ds.query(
-        `SELECT p.id AS "productId", p.bank_name AS "bankName", p.fin_product_name AS name,
+  private async myBookmarks(
+    userId: string,
+  ): Promise<{ count: number; items: HomeBookmarkDto[] }> {
+    const [[{ count }], items]: [{ count: number }[], HomeBookmarkDto[]] =
+      await Promise.all([
+        this.ds.query(
+          `SELECT COUNT(*)::int AS count FROM bookmarks WHERE user_id = $1`,
+          [userId],
+        ),
+        this.ds.query(
+          `SELECT p.id AS "productId", p.bank_name AS "bankName", p.fin_product_name AS name,
                 p.is_active AS "isActive",
                 (SELECT MAX(COALESCE(o.max_rate, o.base_rate))::float FROM savings_options o
                  WHERE o.product_id = p.id AND o.save_term = 12) AS "topRate"
@@ -68,9 +94,9 @@ export class HomeService {
          JOIN savings_products p ON p.id = b.product_id
          WHERE b.user_id = $1
          ORDER BY b.created_at DESC LIMIT 3`,
-        [userId],
-      ),
-    ]);
+          [userId],
+        ),
+      ]);
     return { count, items };
   }
 }

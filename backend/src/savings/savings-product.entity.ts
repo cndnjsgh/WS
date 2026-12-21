@@ -1,10 +1,19 @@
-import { Column, CreateDateColumn, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  OneToMany,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
 import { SavingsOption } from './savings-option.entity';
 import type { PreferenceItem } from './recommend/preference-parser';
 
 @Entity('savings_products')
 export class SavingsProduct {
-  @PrimaryGeneratedColumn('identity', { type: 'int', generatedIdentity: 'BY DEFAULT' })
+  @PrimaryGeneratedColumn('identity', {
+    type: 'int',
+    generatedIdentity: 'BY DEFAULT',
+  })
   id: number;
 
   @Column({ name: 'fin_co_no', type: 'varchar', length: 20 })

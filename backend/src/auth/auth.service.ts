@@ -29,11 +29,15 @@ export class AuthService {
     private kakao: KakaoProvider,
     @InjectRepository(User) private userRepo: Repository<User>,
     @InjectRepository(UserAuth) private authRepo: Repository<UserAuth>,
-    @InjectRepository(RefreshToken) private refreshRepo: Repository<RefreshToken>,
+    @InjectRepository(RefreshToken)
+    private refreshRepo: Repository<RefreshToken>,
   ) {}
 
   async issueTokens(res: Response, userId: string) {
-    const accessToken = await this.jwt.signAsync({ sub: userId }, { expiresIn: '15m' });
+    const accessToken = await this.jwt.signAsync(
+      { sub: userId },
+      { expiresIn: '15m' },
+    );
     const refreshToken = randomBytes(32).toString('hex');
     await this.refreshRepo.insert({
       userId,
@@ -57,7 +61,12 @@ export class AuthService {
     });
   }
 
-  async loginOrSignup(res: Response, provider: ProviderName, providerUserId: string, email: string | null) {
+  async loginOrSignup(
+    res: Response,
+    provider: ProviderName,
+    providerUserId: string,
+    email: string | null,
+  ) {
     const auth = await this.authRepo.findOneBy({ provider, providerUserId });
     if (auth) {
       const user = await this.userRepo.findOneBy({ id: auth.userId });
@@ -94,7 +103,9 @@ export class AuthService {
     const token = req.cookies?.['refresh_token'];
     if (!token) throw new UnauthorizedException();
 
-    const saved = await this.refreshRepo.findOneBy({ tokenHash: this.hash(token) });
+    const saved = await this.refreshRepo.findOneBy({
+      tokenHash: this.hash(token),
+    });
     if (!saved || saved.expiresAt < new Date()) {
       if (saved) await this.refreshRepo.delete(saved.id);
       this.clearAuthCookies(res);
@@ -116,15 +127,29 @@ export class AuthService {
     this.clearAuthCookies(res);
   }
 
-  async signup(req: Request, res: Response, nickname: string): Promise<MeResponseDto> {
+  async signup(
+    req: Request,
+    res: Response,
+    nickname: string,
+  ): Promise<MeResponseDto> {
     const token = req.cookies?.['signup_token'];
-    if (!token) throw new UnauthorizedException('가입 시간이 지났어요. 다시 로그인해주세요');
+    if (!token)
+      throw new UnauthorizedException(
+        '가입 시간이 지났어요. 다시 로그인해주세요',
+      );
 
-    let payload: { purpose: string; provider: ProviderName; providerUserId: string; email: string | null };
+    let payload: {
+      purpose: string;
+      provider: ProviderName;
+      providerUserId: string;
+      email: string | null;
+    };
     try {
       payload = await this.jwt.verifyAsync(token);
     } catch {
-      throw new UnauthorizedException('가입 시간이 지났어요. 다시 로그인해주세요');
+      throw new UnauthorizedException(
+        '가입 시간이 지났어요. 다시 로그인해주세요',
+      );
     }
     if (payload.purpose !== 'signup') throw new UnauthorizedException();
 
@@ -134,11 +159,18 @@ export class AuthService {
         .where('lower(u.email) = lower(:email)', { email: payload.email })
         .andWhere('u.deletedAt IS NULL')
         .getExists();
-      if (dup) throw new ConflictException('이미 이 이메일로 가입된 계정이 있어요. 기존 방식으로 로그인한 뒤 연결하세요');
+      if (dup)
+        throw new ConflictException(
+          '이미 이 이메일로 가입된 계정이 있어요. 기존 방식으로 로그인한 뒤 연결하세요',
+        );
     }
 
     const user = await this.dataSource.transaction(async (m) => {
-      const saved = await m.save(User, { nickname, email: payload.email, role: 'USER' });
+      const saved = await m.save(User, {
+        nickname,
+        email: payload.email,
+        role: 'USER',
+      });
       await m.insert(UserAuth, {
         userId: saved.id,
         provider: payload.provider,
@@ -165,24 +197,43 @@ export class AuthService {
     }
   }
 
-  async link(req: Request, res: Response, provider: ProviderName, profile: { id: string }) {
+  async link(
+    req: Request,
+    res: Response,
+    provider: ProviderName,
+    profile: { id: string },
+  ) {
     const me = await this.currentUser(req);
     if (!me) return res.redirect('/login');
 
     const linked = `/me/accounts?linked=${provider.toLowerCase()}`;
-    const owner = await this.authRepo.findOneBy({ provider, providerUserId: profile.id });
-    if (owner && owner.userId !== me.id) return res.redirect('/me/accounts?error=already_linked');
+    const owner = await this.authRepo.findOneBy({
+      provider,
+      providerUserId: profile.id,
+    });
+    if (owner && owner.userId !== me.id)
+      return res.redirect('/me/accounts?error=already_linked');
     if (owner) return res.redirect(linked);
 
-    const hasProvider = await this.authRepo.existsBy({ userId: me.id, provider });
+    const hasProvider = await this.authRepo.existsBy({
+      userId: me.id,
+      provider,
+    });
     if (hasProvider) return res.redirect('/me/accounts?error=provider_exists');
 
-    await this.authRepo.insert({ userId: me.id, provider, providerUserId: profile.id });
+    await this.authRepo.insert({
+      userId: me.id,
+      provider,
+      providerUserId: profile.id,
+    });
     return res.redirect(linked);
   }
 
   async myAuths(userId: string): Promise<LinkedAuthDto[]> {
-    const rows = await this.authRepo.find({ where: { userId }, order: { createdAt: 'ASC' } });
+    const rows = await this.authRepo.find({
+      where: { userId },
+      order: { createdAt: 'ASC' },
+    });
     return rows.map((a) => LinkedAuthDto.from(a));
   }
 
@@ -191,27 +242,40 @@ export class AuthService {
     const auths = await this.authRepo.findBy({ userId });
     const target = auths.find((a) => a.provider === name);
     if (!target) throw new NotFoundException('연결되지 않은 계정이에요');
-    if (auths.length < 2) throw new BadRequestException('마지막 로그인 수단은 해제할 수 없어요');
+    if (auths.length < 2)
+      throw new BadRequestException('마지막 로그인 수단은 해제할 수 없어요');
 
     if (name === 'KAKAO') await this.kakao.unlinkByAdmin(target.providerUserId);
     await this.authRepo.delete(target.id);
   }
 
-  async withdraw(req: Request, res: Response, provider: OAuthProvider, profile: OAuthProfile) {
+  async withdraw(
+    req: Request,
+    res: Response,
+    provider: OAuthProvider,
+    profile: OAuthProfile,
+  ) {
     const me = await this.currentUser(req);
     if (!me) return res.redirect('/login');
 
     const auths = await this.authRepo.findBy({ userId: me.id });
-    const reauthed = auths.find((a) => a.provider === provider.name && a.providerUserId === profile.id);
+    const reauthed = auths.find(
+      (a) => a.provider === provider.name && a.providerUserId === profile.id,
+    );
     if (!reauthed) return res.redirect('/me/withdraw?error=reauth_mismatch');
 
     await provider.unlink(profile.accessToken);
     for (const a of auths) {
-      if (a.id !== reauthed.id && a.provider === 'KAKAO') await this.kakao.unlinkByAdmin(a.providerUserId);
+      if (a.id !== reauthed.id && a.provider === 'KAKAO')
+        await this.kakao.unlinkByAdmin(a.providerUserId);
     }
 
     await this.dataSource.transaction(async (m) => {
-      await m.update(User, me.id, { nickname: null, email: null, deletedAt: new Date() });
+      await m.update(User, me.id, {
+        nickname: null,
+        email: null,
+        deletedAt: new Date(),
+      });
       await m.delete(UserAuth, { userId: me.id });
       await m.delete(Bookmark, { userId: me.id });
       await m.delete(RefreshToken, { userId: me.id });

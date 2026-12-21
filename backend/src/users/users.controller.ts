@@ -8,7 +8,9 @@ export class UsersController {
   constructor(private users: UsersService) {}
 
   @Get('nickname-available')
-  nicknameAvailable(@Query() { nickname }: NicknameQuery): Promise<NicknameAvailableDto> {
+  nicknameAvailable(
+    @Query() { nickname }: NicknameQuery,
+  ): Promise<NicknameAvailableDto> {
     return this.users.isNicknameAvailable(nickname);
   }
 }

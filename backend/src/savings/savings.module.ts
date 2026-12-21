@@ -10,7 +10,10 @@ import { SavingsSyncService } from './savings-sync.service';
 import { RecommendService } from './recommend/recommend.service';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([SavingsProduct, SavingsOption, Bookmark]), AuthModule],
+  imports: [
+    TypeOrmModule.forFeature([SavingsProduct, SavingsOption, Bookmark]),
+    AuthModule,
+  ],
   controllers: [SavingsController],
   providers: [SavingsService, SavingsSyncService, RecommendService],
   exports: [RecommendService],

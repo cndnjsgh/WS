@@ -1,4 +1,14 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  Patch,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CurrentUser } from '../auth/current-user.decorator';
@@ -21,7 +31,11 @@ export class CommentsController {
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @UseGuards(JwtAuthGuard)
   @Post('posts/:id/comments')
-  create(@CurrentUser() me: User, @Param() { id }: IdParamDto, @Body() dto: CommentDto): Promise<IdResponseDto> {
+  create(
+    @CurrentUser() me: User,
+    @Param() { id }: IdParamDto,
+    @Body() dto: CommentDto,
+  ): Promise<IdResponseDto> {
     return this.comments.create(me.id, 'user', id, dto.content);
   }
 
@@ -33,14 +47,22 @@ export class CommentsController {
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @UseGuards(JwtAuthGuard)
   @Post('info-posts/:id/comments')
-  createInfo(@CurrentUser() me: User, @Param() { id }: IdParamDto, @Body() dto: CommentDto): Promise<IdResponseDto> {
+  createInfo(
+    @CurrentUser() me: User,
+    @Param() { id }: IdParamDto,
+    @Body() dto: CommentDto,
+  ): Promise<IdResponseDto> {
     return this.comments.create(me.id, 'info', id, dto.content);
   }
 
   @UseGuards(JwtAuthGuard)
   @Patch('comments/:id')
   @HttpCode(204)
-  update(@CurrentUser() me: User, @Param() { id }: IdParamDto, @Body() dto: CommentDto): Promise<void> {
+  update(
+    @CurrentUser() me: User,
+    @Param() { id }: IdParamDto,
+    @Body() dto: CommentDto,
+  ): Promise<void> {
     return this.comments.update(me, id, dto.content);
   }
 

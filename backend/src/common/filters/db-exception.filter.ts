@@ -1,4 +1,10 @@
-import { ArgumentsHost, Catch, ExceptionFilter, HttpStatus, Logger } from '@nestjs/common';
+import {
+  ArgumentsHost,
+  Catch,
+  ExceptionFilter,
+  HttpStatus,
+  Logger,
+} from '@nestjs/common';
 import { QueryFailedError } from 'typeorm';
 import { Response } from 'express';
 import { ErrorResponseDto } from '../dto/error-response.dto';
@@ -19,8 +25,15 @@ export class DbExceptionFilter implements ExceptionFilter {
     const res = host.switchToHttp().getResponse<Response>();
     const code = (exception.driverError as { code?: string }).code ?? '';
     const known = ERRORS[code];
-    if (!known) this.logger.error(`DB 오류 ${code}: ${exception.message}`, exception.stack);
-    const [status, message] = known ?? [HttpStatus.INTERNAL_SERVER_ERROR, '서버 오류가 발생했어요'];
+    if (!known)
+      this.logger.error(
+        `DB 오류 ${code}: ${exception.message}`,
+        exception.stack,
+      );
+    const [status, message] = known ?? [
+      HttpStatus.INTERNAL_SERVER_ERROR,
+      '서버 오류가 발생했어요',
+    ];
     const dto: ErrorResponseDto = { statusCode: status, message };
     res.status(status).json(dto);
   }

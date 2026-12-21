@@ -9,7 +9,10 @@ export class UsersService {
   constructor(@InjectRepository(User) private userRepo: Repository<User>) {}
 
   async isNicknameAvailable(nickname: string): Promise<NicknameAvailableDto> {
-    const exists = await this.userRepo.existsBy({ nickname, deletedAt: IsNull() });
+    const exists = await this.userRepo.existsBy({
+      nickname,
+      deletedAt: IsNull(),
+    });
     return { available: !exists };
   }
 }

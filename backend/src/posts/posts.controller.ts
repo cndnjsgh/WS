@@ -1,4 +1,15 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  Patch,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { OptionalAuthGuard } from '../auth/optional-auth.guard';
@@ -21,7 +32,10 @@ export class PostsController {
 
   @UseGuards(OptionalAuthGuard)
   @Get()
-  list(@CurrentUser() me: User | null, @Query() q: ListPostsQuery): Promise<PageResponseDto<PostListItemDto>> {
+  list(
+    @CurrentUser() me: User | null,
+    @Query() q: ListPostsQuery,
+  ): Promise<PageResponseDto<PostListItemDto>> {
     return this.posts.list(q, me?.id ?? null);
   }
 
@@ -37,21 +51,31 @@ export class PostsController {
 
   @UseGuards(OptionalAuthGuard)
   @Get(':id')
-  get(@CurrentUser() me: User | null, @Param() { id }: IdParamDto): Promise<PostDetailDto> {
+  get(
+    @CurrentUser() me: User | null,
+    @Param() { id }: IdParamDto,
+  ): Promise<PostDetailDto> {
     return this.posts.get(id, me?.id ?? null);
   }
 
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @UseGuards(JwtAuthGuard)
   @Post()
-  create(@CurrentUser() me: User, @Body() dto: CreatePostDto): Promise<IdResponseDto> {
+  create(
+    @CurrentUser() me: User,
+    @Body() dto: CreatePostDto,
+  ): Promise<IdResponseDto> {
     return this.posts.create(me.id, dto);
   }
 
   @UseGuards(JwtAuthGuard)
   @Patch(':id')
   @HttpCode(204)
-  update(@CurrentUser() me: User, @Param() { id }: IdParamDto, @Body() dto: UpdatePostDto): Promise<void> {
+  update(
+    @CurrentUser() me: User,
+    @Param() { id }: IdParamDto,
+    @Body() dto: UpdatePostDto,
+  ): Promise<void> {
     return this.posts.update(me, id, dto);
   }
 

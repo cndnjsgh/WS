@@ -28,11 +28,16 @@ export type FssOption = {
   intr_rate2?: string | number | null;
 };
 
-const toDate = (v: string | null | undefined) => (v ? `${v.slice(0, 4)}-${v.slice(4, 6)}-${v.slice(6, 8)}` : null);
+const toDate = (v: string | null | undefined) =>
+  v ? `${v.slice(0, 4)}-${v.slice(4, 6)}-${v.slice(6, 8)}` : null;
 
-const toNumeric = (v: string | number | null | undefined) => (v === null || v === undefined || v === '' ? null : String(v));
+const toNumeric = (v: string | number | null | undefined) =>
+  v === null || v === undefined || v === '' ? null : String(v);
 
-export function toProduct(b: FssBase, finGroup: string): QueryDeepPartialEntity<SavingsProduct> {
+export function toProduct(
+  b: FssBase,
+  finGroup: string,
+): QueryDeepPartialEntity<SavingsProduct> {
   return {
     finCoNo: b.fin_co_no,
     finProductCode: b.fin_prdt_cd,
@@ -53,7 +58,10 @@ export function toProduct(b: FssBase, finGroup: string): QueryDeepPartialEntity<
   };
 }
 
-export function toOption(o: FssOption, productId: number): QueryDeepPartialEntity<SavingsOption> {
+export function toOption(
+  o: FssOption,
+  productId: number,
+): QueryDeepPartialEntity<SavingsOption> {
   return {
     productId,
     saveTerm: Number(o.save_trm),

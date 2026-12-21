@@ -1,4 +1,13 @@
-import { Controller, Delete, Get, HttpCode, Param, Post, Query, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { OptionalAuthGuard } from '../auth/optional-auth.guard';
 import { AdminGuard } from '../auth/admin.guard';
@@ -29,7 +38,10 @@ export class SavingsController {
 
   @UseGuards(OptionalAuthGuard)
   @Get('savings')
-  list(@CurrentUser() me: User | null, @Query() q: ListSavingsQuery): Promise<PageResponseDto<SavingsListItemDto>> {
+  list(
+    @CurrentUser() me: User | null,
+    @Query() q: ListSavingsQuery,
+  ): Promise<PageResponseDto<SavingsListItemDto>> {
     return this.savings.list(q, me?.id ?? null);
   }
 
@@ -45,12 +57,18 @@ export class SavingsController {
 
   @UseGuards(OptionalAuthGuard)
   @Get('savings/:id')
-  get(@CurrentUser() me: User | null, @Param() { id }: IdParamDto): Promise<SavingsDetailDto> {
+  get(
+    @CurrentUser() me: User | null,
+    @Param() { id }: IdParamDto,
+  ): Promise<SavingsDetailDto> {
     return this.savings.get(id, me?.id ?? null);
   }
 
   @Get('savings/:id/similar')
-  similar(@Param() { id }: IdParamDto, @Query() q: SimilarSavingsQuery): Promise<SavingsListItemDto[]> {
+  similar(
+    @Param() { id }: IdParamDto,
+    @Query() q: SimilarSavingsQuery,
+  ): Promise<SavingsListItemDto[]> {
     return this.savings.similar(id, q.term);
   }
 
@@ -62,14 +80,20 @@ export class SavingsController {
   @UseGuards(JwtAuthGuard)
   @Post('savings/:id/bookmark')
   @HttpCode(204)
-  bookmark(@CurrentUser() me: User, @Param() { id }: IdParamDto): Promise<void> {
+  bookmark(
+    @CurrentUser() me: User,
+    @Param() { id }: IdParamDto,
+  ): Promise<void> {
     return this.savings.bookmark(me.id, id);
   }
 
   @UseGuards(JwtAuthGuard)
   @Delete('savings/:id/bookmark')
   @HttpCode(204)
-  unbookmark(@CurrentUser() me: User, @Param() { id }: IdParamDto): Promise<void> {
+  unbookmark(
+    @CurrentUser() me: User,
+    @Param() { id }: IdParamDto,
+  ): Promise<void> {
     return this.savings.unbookmark(me.id, id);
   }
 

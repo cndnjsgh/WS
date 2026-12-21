@@ -9,7 +9,12 @@ import { InfoPostsService } from './info-posts.service';
 import { InfoCollectService } from './info-collect.service';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([InfoPost]), AuthModule, LikesModule, CommentsModule],
+  imports: [
+    TypeOrmModule.forFeature([InfoPost]),
+    AuthModule,
+    LikesModule,
+    CommentsModule,
+  ],
   controllers: [InfoPostsController],
   providers: [InfoPostsService, InfoCollectService],
 })

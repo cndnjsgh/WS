@@ -50,9 +50,14 @@ export class RecommendItemDto {
   interest: number;
   afterTaxInterest: number;
 
-  static from(r: RecommendRow, monthly: number, term: number): RecommendItemDto {
+  static from(
+    r: RecommendRow,
+    monthly: number,
+    term: number,
+  ): RecommendItemDto {
     const baseRate = Number(r.baseRate);
-    const maxRate = r.maxRate === null ? baseRate : Math.max(Number(r.maxRate), baseRate);
+    const maxRate =
+      r.maxRate === null ? baseRate : Math.max(Number(r.maxRate), baseRate);
     const taxFree = isTaxFree(r.taxFreeUntil);
     return {
       rank: 0,

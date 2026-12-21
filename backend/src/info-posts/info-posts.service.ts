@@ -14,22 +14,30 @@ export class InfoPostsService {
     private likes: LikesService,
   ) {}
 
-  async list({ sort, page }: ListPostsQuery, userId: string | null): Promise<PageResponseDto<InfoPostDto>> {
+  async list(
+    { sort, page }: ListPostsQuery,
+    userId: string | null,
+  ): Promise<PageResponseDto<InfoPostDto>> {
     const qb = this.repo
       .createQueryBuilder('p')
       .skip((page - 1) * 20)
       .take(20);
-    if (sort === 'popular') qb.orderBy('p.likeCount', 'DESC').addOrderBy('p.id', 'DESC');
+    if (sort === 'popular')
+      qb.orderBy('p.likeCount', 'DESC').addOrderBy('p.id', 'DESC');
     else qb.orderBy('p.publishedAt', 'DESC').addOrderBy('p.id', 'DESC');
 
     const [rows, total] = await qb.getManyAndCount();
     const ids = rows.map((p) => p.id);
     const [liked, comments] = await Promise.all([
-      userId ? this.likes.likedIds(userId, 'info', ids) : Promise.resolve(new Set<string>()),
+      userId
+        ? this.likes.likedIds(userId, 'info', ids)
+        : Promise.resolve(new Set<string>()),
       this.commentCounts(ids),
     ]);
     return PageResponseDto.of(
-      rows.map((p) => InfoPostDto.from(p, liked.has(p.id), comments.get(p.id) ?? 0)),
+      rows.map((p) =>
+        InfoPostDto.from(p, liked.has(p.id), comments.get(p.id) ?? 0),
+      ),
       total,
       page,
     );
@@ -39,7 +47,9 @@ export class InfoPostsService {
     const post = await this.repo.findOneBy({ id });
     if (!post) throw new NotFoundException('없는 글이에요');
     const [liked, comments] = await Promise.all([
-      userId ? this.likes.status(userId, 'info', id).then((s) => s.liked) : Promise.resolve(false),
+      userId
+        ? this.likes.status(userId, 'info', id).then((s) => s.liked)
+        : Promise.resolve(false),
       this.commentCounts([id]),
     ]);
     return InfoPostDto.from(post, liked, comments.get(id) ?? 0);

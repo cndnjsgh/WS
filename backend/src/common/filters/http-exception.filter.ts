@@ -1,4 +1,9 @@
-import { ArgumentsHost, Catch, ExceptionFilter, HttpException } from '@nestjs/common';
+import {
+  ArgumentsHost,
+  Catch,
+  ExceptionFilter,
+  HttpException,
+} from '@nestjs/common';
 import { Response } from 'express';
 import { ErrorResponseDto } from '../dto/error-response.dto';
 
@@ -8,7 +13,10 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const res = host.switchToHttp().getResponse<Response>();
     const status = exception.getStatus();
     const body = exception.getResponse();
-    const raw = typeof body === 'string' ? body : (body as { message?: string | string[] }).message;
+    const raw =
+      typeof body === 'string'
+        ? body
+        : (body as { message?: string | string[] }).message;
     const message = Array.isArray(raw) ? raw[0] : (raw ?? exception.message);
     const dto: ErrorResponseDto = { statusCode: status, message };
     res.status(status).json(dto);

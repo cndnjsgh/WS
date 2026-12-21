@@ -2,9 +2,13 @@ export type PreferenceItem = { name: string; rate: number };
 
 const RATE = /(\d+(?:\.\d+)?)\s*%\s*p?/i;
 
-export function parsePreferences(text: string | null | undefined): PreferenceItem[] {
+export function parsePreferences(
+  text: string | null | undefined,
+): PreferenceItem[] {
   if (!text) return [];
-  const parts = text.replace(/\r/g, '').split(/\n|(?=[①-⑳])|(?=(?:^|\s)\d{1,2}[.)]\s)/);
+  const parts = text
+    .replace(/\r/g, '')
+    .split(/\n|(?=[①-⑳])|(?=(?:^|\s)\d{1,2}[.)]\s)/);
 
   const items: PreferenceItem[] = [];
   for (const part of parts) {

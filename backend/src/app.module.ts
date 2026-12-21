@@ -16,7 +16,8 @@ import { HomeModule } from './home/home.module';
 import { MypageModule } from './mypage/mypage.module';
 
 @Module({
-  imports: [ConfigModule.forRoot({ isGlobal: true}),
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true }),
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({

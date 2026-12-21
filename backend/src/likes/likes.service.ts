@@ -14,7 +14,11 @@ const TARGETS = {
 export class LikesService {
   constructor(private ds: DataSource) {}
 
-  async like(userId: string, target: LikeTarget, postId: string): Promise<LikeStatusDto> {
+  async like(
+    userId: string,
+    target: LikeTarget,
+    postId: string,
+  ): Promise<LikeStatusDto> {
     const { col, table } = TARGETS[target];
     await this.ds.query(
       `WITH ins AS (
@@ -29,7 +33,11 @@ export class LikesService {
     return this.status(userId, target, postId);
   }
 
-  async unlike(userId: string, target: LikeTarget, postId: string): Promise<LikeStatusDto> {
+  async unlike(
+    userId: string,
+    target: LikeTarget,
+    postId: string,
+  ): Promise<LikeStatusDto> {
     const { col, table } = TARGETS[target];
     await this.ds.query(
       `WITH del AS (
@@ -43,7 +51,11 @@ export class LikesService {
     return this.status(userId, target, postId);
   }
 
-  async status(userId: string | null, target: LikeTarget, postId: string): Promise<LikeStatusDto> {
+  async status(
+    userId: string | null,
+    target: LikeTarget,
+    postId: string,
+  ): Promise<LikeStatusDto> {
     const { col, table } = TARGETS[target];
     const [row] = await this.ds.query(
       `SELECT p.like_count AS "likeCount",
@@ -67,7 +79,11 @@ export class LikesService {
     );
   }
 
-  async likedIds(userId: string, target: LikeTarget, postIds: string[]): Promise<Set<string>> {
+  async likedIds(
+    userId: string,
+    target: LikeTarget,
+    postIds: string[],
+  ): Promise<Set<string>> {
     if (postIds.length === 0) return new Set<string>();
     const { col } = TARGETS[target];
     const rows: { id: string }[] = await this.ds.query(

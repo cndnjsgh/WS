@@ -33,18 +33,27 @@ export class InfoCollectService {
     try {
       list = parsePressList(await this.fetchText(FSC_PRESS_LIST_URL));
     } catch (e) {
-      this.logger.error(`보도자료 목록을 읽지 못했어요: ${(e as Error).message}`);
+      this.logger.error(
+        `보도자료 목록을 읽지 못했어요: ${(e as Error).message}`,
+      );
       return { inserted: 0 };
     }
     if (list.length === 0) {
-      this.logger.warn('보도자료 목록에서 글을 찾지 못했어요. 페이지 구조가 바뀌었는지 확인하세요');
+      this.logger.warn(
+        '보도자료 목록에서 글을 찾지 못했어요. 페이지 구조가 바뀌었는지 확인하세요',
+      );
       return { inserted: 0 };
     }
 
     const urls = list.map((item) => pressUrl(item.id));
-    const saved = await this.repo.find({ select: { url: true }, where: { url: In(urls) } });
+    const saved = await this.repo.find({
+      select: { url: true },
+      where: { url: In(urls) },
+    });
     const savedUrls = new Set(saved.map((p) => p.url));
-    const fresh = list.filter((item) => !savedUrls.has(pressUrl(item.id))).slice(0, MAX_DETAILS);
+    const fresh = list
+      .filter((item) => !savedUrls.has(pressUrl(item.id)))
+      .slice(0, MAX_DETAILS);
 
     let inserted = 0;
     for (const item of fresh) {
@@ -53,7 +62,9 @@ export class InfoCollectService {
       try {
         description = parsePressBody(await this.fetchText(url));
       } catch (e) {
-        this.logger.warn(`보도자료 본문을 읽지 못했어요: ${url} (${(e as Error).message})`);
+        this.logger.warn(
+          `보도자료 본문을 읽지 못했어요: ${url} (${(e as Error).message})`,
+        );
       }
       const result = await this.repo
         .createQueryBuilder()
@@ -75,7 +86,10 @@ export class InfoCollectService {
   }
 
   private async fetchText(url: string): Promise<string> {
-    const res = await fetch(url, { headers: HEADERS, signal: AbortSignal.timeout(15000) });
+    const res = await fetch(url, {
+      headers: HEADERS,
+      signal: AbortSignal.timeout(15000),
+    });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return res.text();
   }

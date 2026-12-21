@@ -1,4 +1,8 @@
-export type OAuthProfile = { id: string; email: string | null; accessToken: string };
+export type OAuthProfile = {
+  id: string;
+  email: string | null;
+  accessToken: string;
+};
 
 export interface OAuthProvider {
   name: 'GOOGLE' | 'KAKAO';

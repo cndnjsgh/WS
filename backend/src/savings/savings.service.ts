@@ -6,7 +6,11 @@ import { SavingsProduct } from './savings-product.entity';
 import { SavingsOption } from './savings-option.entity';
 import { Bookmark } from './bookmark.entity';
 import { ListSavingsQuery } from './dto/list-savings.query';
-import { BankListDto, SavingsListItemDto, SavingsListRow } from './dto/savings-list-item.dto';
+import {
+  BankListDto,
+  SavingsListItemDto,
+  SavingsListRow,
+} from './dto/savings-list-item.dto';
 import { PostLinkDto } from '../posts/dto/post-link.dto';
 import { SavingsDetailDto } from './dto/savings-detail.dto';
 import { BookmarkItemDto, BookmarkRow } from './dto/bookmark-item.dto';
@@ -19,12 +23,17 @@ const FILTER = `p.is_active
 export class SavingsService {
   constructor(
     private ds: DataSource,
-    @InjectRepository(SavingsProduct) private productRepo: Repository<SavingsProduct>,
-    @InjectRepository(SavingsOption) private optionRepo: Repository<SavingsOption>,
+    @InjectRepository(SavingsProduct)
+    private productRepo: Repository<SavingsProduct>,
+    @InjectRepository(SavingsOption)
+    private optionRepo: Repository<SavingsOption>,
     @InjectRepository(Bookmark) private bookmarkRepo: Repository<Bookmark>,
   ) {}
 
-  async list(q: ListSavingsQuery, userId: string | null): Promise<PageResponseDto<SavingsListItemDto>> {
+  async list(
+    q: ListSavingsQuery,
+    userId: string | null,
+  ): Promise<PageResponseDto<SavingsListItemDto>> {
     const params = [q.term ?? null, q.banks?.length ? q.banks : null];
     const rows: SavingsListRow[] = await this.ds.query(
       `SELECT p.id, p.bank_name AS "bankName", p.fin_product_name AS "name",
@@ -97,7 +106,9 @@ export class SavingsService {
       where: { productId: product.id },
       order: { saveTerm: 'ASC', rsrvType: 'ASC', intrRateType: 'ASC' },
     });
-    const bookmarked = userId ? await this.bookmarkRepo.existsBy({ userId, productId: product.id }) : false;
+    const bookmarked = userId
+      ? await this.bookmarkRepo.existsBy({ userId, productId: product.id })
+      : false;
     return SavingsDetailDto.from(product, options, bookmarked);
   }
 

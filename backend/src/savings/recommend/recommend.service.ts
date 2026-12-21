@@ -1,14 +1,24 @@
 import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import { RecommendSavingsQuery, RecommendSort } from '../dto/recommend-savings.query';
-import { RecommendItemDto, RecommendResponseDto, RecommendRow } from '../dto/recommend-item.dto';
+import {
+  RecommendSavingsQuery,
+  RecommendSort,
+} from '../dto/recommend-savings.query';
+import {
+  RecommendItemDto,
+  RecommendResponseDto,
+  RecommendRow,
+} from '../dto/recommend-item.dto';
 
 type Sorter = (a: RecommendItemDto, b: RecommendItemDto) => number;
 
 const SORTERS: Record<RecommendSort, Sorter> = {
   total: (a, b) => b.afterTaxInterest - a.afterTaxInterest,
-  base: (a, b) => b.baseRate - a.baseRate || b.afterTaxInterest - a.afterTaxInterest,
-  recent: (a, b) => b.startDay.localeCompare(a.startDay) || b.afterTaxInterest - a.afterTaxInterest,
+  base: (a, b) =>
+    b.baseRate - a.baseRate || b.afterTaxInterest - a.afterTaxInterest,
+  recent: (a, b) =>
+    b.startDay.localeCompare(a.startDay) ||
+    b.afterTaxInterest - a.afterTaxInterest,
 };
 
 @Injectable()
@@ -51,7 +61,8 @@ export class RecommendService {
       }
       const item = RecommendItemDto.from(row, q.monthly, q.term);
       const prev = best.get(item.productId);
-      if (!prev || item.afterTaxInterest > prev.afterTaxInterest) best.set(item.productId, item);
+      if (!prev || item.afterTaxInterest > prev.afterTaxInterest)
+        best.set(item.productId, item);
     }
 
     const items = [...best.values()].sort(SORTERS[q.sort]);

@@ -6,6 +6,10 @@ export class LinkedAuthDto {
   lastLoginAt: Date | null;
 
   static from(a: UserAuth): LinkedAuthDto {
-    return { provider: a.provider as LinkedAuthDto['provider'], linkedAt: a.createdAt, lastLoginAt: a.lastLoginAt };
+    return {
+      provider: a.provider as LinkedAuthDto['provider'],
+      linkedAt: a.createdAt,
+      lastLoginAt: a.lastLoginAt,
+    };
   }
 }

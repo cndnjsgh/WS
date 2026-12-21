@@ -21,8 +21,7 @@ const SEEDS: Seed[] = [
     bank: '국민은행',
     name: 'KB장병내일준비적금',
     way: '영업점,스마트폰',
-    pref:
-      '2026.3.13 기준 우대이율 최고 연 4.5%p (주택청약종합저축 계좌 보유 1.0%p, KB국민카드 결제대금 출금 실적 0.5%p 등). 15~24개월 기준 연 5.0~10.5%. 세부 조건은 KB국민은행에서 확인하세요.',
+    pref: '2026.3.13 기준 우대이율 최고 연 4.5%p (주택청약종합저축 계좌 보유 1.0%p, KB국민카드 결제대금 출금 실적 0.5%p 등). 15~24개월 기준 연 5.0~10.5%. 세부 조건은 KB국민은행에서 확인하세요.',
     preferences: [
       { name: '주택청약종합저축 보유', rate: 1.0 },
       { name: 'KB국민카드 결제 실적', rate: 0.5 },
@@ -61,7 +60,16 @@ export class SeedMilitarySavings1797786611452 implements MigrationInterface {
          VALUES ('MANUAL', $1, $2, $3, $4, 3, $5, $6, 300000, '2026-01-01', NULL, true,
                  '020000', '{군인}', $7, 'manual', '2026-12-31', true, $8)
          RETURNING id`,
-        [s.code, s.bank, s.name, s.way, MEMBER, s.pref, JSON.stringify(s.preferences), NOTE],
+        [
+          s.code,
+          s.bank,
+          s.name,
+          s.way,
+          MEMBER,
+          s.pref,
+          JSON.stringify(s.preferences),
+          NOTE,
+        ],
       );
       for (const [term, base, max] of s.options) {
         await queryRunner.query(
@@ -85,8 +93,9 @@ export class SeedMilitarySavings1797786611452 implements MigrationInterface {
          (SELECT id FROM savings_products WHERE fin_co_no = 'MANUAL' AND fin_product_code = ANY($1))`,
       [codes],
     );
-    await queryRunner.query(`DELETE FROM savings_products WHERE fin_co_no = 'MANUAL' AND fin_product_code = ANY($1)`, [
-      codes,
-    ]);
+    await queryRunner.query(
+      `DELETE FROM savings_products WHERE fin_co_no = 'MANUAL' AND fin_product_code = ANY($1)`,
+      [codes],
+    );
   }
 }

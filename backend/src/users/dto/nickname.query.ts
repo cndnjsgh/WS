@@ -1,3 +1,3 @@
-import { SignupDto } from "../../auth/dto/signup.dto";
+import { SignupDto } from '../../auth/dto/signup.dto';
 
-export class NicknameQuery extends SignupDto { }
+export class NicknameQuery extends SignupDto {}

@@ -1,9 +1,20 @@
 import { Transform, Type } from 'class-transformer';
-import { IsIn, IsInt, IsOptional, IsString, MaxLength, Min } from 'class-validator';
+import {
+  IsIn,
+  IsInt,
+  IsOptional,
+  IsString,
+  MaxLength,
+  Min,
+} from 'class-validator';
 import { SAVE_TERMS } from '../labels';
 
 const toList = ({ value }: { value: unknown }): unknown =>
-  value === undefined || value === '' ? undefined : typeof value === 'string' ? value.split(',') : value;
+  value === undefined || value === ''
+    ? undefined
+    : typeof value === 'string'
+      ? value.split(',')
+      : value;
 
 export class ListSavingsQuery {
   @IsOptional()

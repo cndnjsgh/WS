@@ -1,4 +1,11 @@
-import { Controller, Delete, Get, HttpCode, Param, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  UseGuards,
+} from '@nestjs/common';
 import { User } from '../users/user.entity';
 import { AuthService } from './auth.service';
 import { CurrentUser } from './current-user.decorator';
@@ -18,7 +25,10 @@ export class MeController {
 
   @Delete('auths/:provider')
   @HttpCode(204)
-  unlink(@CurrentUser() me: User, @Param() { provider }: ProviderParamDto): Promise<void> {
+  unlink(
+    @CurrentUser() me: User,
+    @Param() { provider }: ProviderParamDto,
+  ): Promise<void> {
     return this.auth.unlink(me.id, provider);
   }
 }

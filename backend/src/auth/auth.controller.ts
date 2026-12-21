@@ -57,13 +57,19 @@ export class AuthController {
 
   @Post('refresh')
   @HttpCode(204)
-  refresh(@Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<void> {
+  refresh(
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<void> {
     return this.auth.refresh(req, res);
   }
 
   @Post('logout')
   @HttpCode(204)
-  logout(@Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<void> {
+  logout(
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<void> {
     return this.auth.logout(req, res);
   }
 
@@ -75,10 +81,15 @@ export class AuthController {
     @Req() req: Request,
     @Res() res: Response,
   ) {
-    if (purpose !== 'login' && !(await this.auth.currentUser(req))) return res.redirect('/login');
+    if (purpose !== 'login' && !(await this.auth.currentUser(req)))
+      return res.redirect('/login');
 
     const state = randomBytes(16).toString('hex');
-    res.cookie('oauth_state', `${state}.${purpose}`, { httpOnly: true, sameSite: 'lax', maxAge: 5 * 60 * 1000 });
+    res.cookie('oauth_state', `${state}.${purpose}`, {
+      httpOnly: true,
+      sameSite: 'lax',
+      maxAge: 5 * 60 * 1000,
+    });
     res.redirect(this.providers[provider].authUrl(state));
   }
 
@@ -89,12 +100,18 @@ export class AuthController {
     @Req() req: Request,
     @Res() res: Response,
   ) {
-    const [savedState, purpose] = String(req.cookies['oauth_state'] ?? '').split('.');
+    const [savedState, purpose] = String(
+      req.cookies['oauth_state'] ?? '',
+    ).split('.');
     res.clearCookie('oauth_state');
-    if (!savedState || savedState !== q.state) throw new UnauthorizedException('잘못된 로그인 요청이에요');
+    if (!savedState || savedState !== q.state)
+      throw new UnauthorizedException('잘못된 로그인 요청이에요');
 
     if (q.error || !q.code) {
-      const back = { link: '/me/accounts', withdraw: '/me/withdraw' }[purpose as 'link' | 'withdraw'] ?? '/login';
+      const back =
+        { link: '/me/accounts', withdraw: '/me/withdraw' }[
+          purpose as 'link' | 'withdraw'
+        ] ?? '/login';
       return res.redirect(`${back}?error=cancelled`);
     }
 

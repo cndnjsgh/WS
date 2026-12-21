@@ -26,7 +26,11 @@ export class SavingsDetailDto {
   bookmarked: boolean;
   options: SavingsOptionDto[];
 
-  static from(p: SavingsProduct, options: SavingsOption[], bookmarked: boolean): SavingsDetailDto {
+  static from(
+    p: SavingsProduct,
+    options: SavingsOption[],
+    bookmarked: boolean,
+  ): SavingsDetailDto {
     return {
       id: p.id,
       bankName: p.bankName,

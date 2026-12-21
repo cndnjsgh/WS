@@ -21,13 +21,19 @@ export class InfoPostsController {
 
   @UseGuards(OptionalAuthGuard)
   @Get('info-posts')
-  list(@CurrentUser() me: User | null, @Query() q: ListPostsQuery): Promise<PageResponseDto<InfoPostDto>> {
+  list(
+    @CurrentUser() me: User | null,
+    @Query() q: ListPostsQuery,
+  ): Promise<PageResponseDto<InfoPostDto>> {
     return this.infoPosts.list(q, me?.id ?? null);
   }
 
   @UseGuards(OptionalAuthGuard)
   @Get('info-posts/:id')
-  get(@CurrentUser() me: User | null, @Param() { id }: IdParamDto): Promise<InfoPostDto> {
+  get(
+    @CurrentUser() me: User | null,
+    @Param() { id }: IdParamDto,
+  ): Promise<InfoPostDto> {
     return this.infoPosts.get(id, me?.id ?? null);
   }
 

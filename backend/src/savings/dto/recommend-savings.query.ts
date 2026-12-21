@@ -7,7 +7,11 @@ export const RECOMMEND_SORTS = ['total', 'base', 'recent'] as const;
 export type RecommendSort = (typeof RECOMMEND_SORTS)[number];
 
 const toList = ({ value }: { value: unknown }): unknown =>
-  value === undefined || value === '' ? undefined : typeof value === 'string' ? value.split(',') : value;
+  value === undefined || value === ''
+    ? undefined
+    : typeof value === 'string'
+      ? value.split(',')
+      : value;
 
 export class RecommendSavingsQuery {
   @Type(() => Number)

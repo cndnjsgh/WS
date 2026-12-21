@@ -24,5 +24,9 @@ export function calcMaturity(
   }
   interest = Math.round(interest);
   const tax = taxFree ? 0 : Math.round(interest * TAX_RATE);
-  return { principal: monthly * months, interest, afterTaxInterest: interest - tax };
+  return {
+    principal: monthly * months,
+    interest,
+    afterTaxInterest: interest - tax,
+  };
 }

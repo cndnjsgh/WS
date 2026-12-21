@@ -1,4 +1,10 @@
-import { decodeEntities, parsePressBody, parsePressList, pressDate, pressUrl } from './fsc-press';
+import {
+  decodeEntities,
+  parsePressBody,
+  parsePressList,
+  pressDate,
+  pressUrl,
+} from './fsc-press';
 
 const LIST = `
 <div class="board-list-wrap">
@@ -46,13 +52,15 @@ describe('parsePressList', () => {
     expect(parsePressList(LIST)).toEqual([
       {
         id: '88433',
-        title: '상호금융권의 구조적 문제 해결과 미래 대응을 위해 관계기관과 민간 전문가가 힘을 모으겠습니다.',
+        title:
+          '상호금융권의 구조적 문제 해결과 미래 대응을 위해 관계기관과 민간 전문가가 힘을 모으겠습니다.',
         department: '상호금융팀',
         date: '2026-12-21',
       },
       {
         id: '88429',
-        title: '이억원 금융위원장, 포용금융을 확산하는 ‘사람 살리는 금융’ 릴레이 캠페인 동참',
+        title:
+          '이억원 금융위원장, 포용금융을 확산하는 ‘사람 살리는 금융’ 릴레이 캠페인 동참',
         department: null,
         date: '2026-12-20',
       },
@@ -60,8 +68,11 @@ describe('parsePressList', () => {
   });
 
   it('제목의 겹친 공백을 한 칸으로 줄인다', () => {
-    const html = '<li><a href="/no010101/1" title="혁신금융서비스 지정  정기신청   개시">x</a><div class="day">2026-12-21</div></li>';
-    expect(parsePressList(html)[0].title).toBe('혁신금융서비스 지정 정기신청 개시');
+    const html =
+      '<li><a href="/no010101/1" title="혁신금융서비스 지정  정기신청   개시">x</a><div class="day">2026-12-21</div></li>';
+    expect(parsePressList(html)[0].title).toBe(
+      '혁신금융서비스 지정 정기신청 개시',
+    );
   });
 
   it('구조가 다르면 빈 배열', () => {
@@ -71,7 +82,9 @@ describe('parsePressList', () => {
 
 describe('parsePressBody', () => {
   it('본문만 글자로 바꾸고 첨부파일 칸은 뺀다', () => {
-    expect(parsePressBody(DETAIL)).toBe('1. 협의회 개요 ’26.12.21.(월) 금융위원회는 신협·농협·수협 등과 회의를 개최하였다.');
+    expect(parsePressBody(DETAIL)).toBe(
+      '1. 협의회 개요 ’26.12.21.(월) 금융위원회는 신협·농협·수협 등과 회의를 개최하였다.',
+    );
   });
 
   it('길이를 넘으면 잘라서 끝에 …를 붙인다', () => {
@@ -88,10 +101,14 @@ describe('parsePressBody', () => {
 describe('helpers', () => {
   it('원문 주소와 한국 날짜', () => {
     expect(pressUrl('88433')).toBe('https://www.fsc.go.kr/no010101/88433');
-    expect(pressDate('2026-12-21').toISOString()).toBe('2026-12-20T15:00:00.000Z');
+    expect(pressDate('2026-12-21').toISOString()).toBe(
+      '2026-12-20T15:00:00.000Z',
+    );
   });
 
   it('HTML 엔티티', () => {
-    expect(decodeEntities('&quot;A&quot; &amp; B &#39;C&#39; &#x2192;')).toBe(`"A" & B 'C' →`);
+    expect(decodeEntities('&quot;A&quot; &amp; B &#39;C&#39; &#x2192;')).toBe(
+      `"A" & B 'C' →`,
+    );
   });
 });

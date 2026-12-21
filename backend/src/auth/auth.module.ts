@@ -19,11 +19,19 @@ import { Bookmark } from '../savings/bookmark.entity';
     TypeOrmModule.forFeature([User, UserAuth, RefreshToken, Bookmark]),
     JwtModule.registerAsync({
       inject: [ConfigService],
-      useFactory: (config: ConfigService) => ({ secret: config.get('JWT_SECRET')}),
+      useFactory: (config: ConfigService) => ({
+        secret: config.get('JWT_SECRET'),
+      }),
     }),
   ],
   controllers: [AuthController, MeController],
-  providers: [AuthService, JwtAuthGuard, OptionalAuthGuard, GoogleProvider, KakaoProvider],
+  providers: [
+    AuthService,
+    JwtAuthGuard,
+    OptionalAuthGuard,
+    GoogleProvider,
+    KakaoProvider,
+  ],
   exports: [JwtModule, TypeOrmModule, JwtAuthGuard, OptionalAuthGuard],
 })
 export class AuthModule {}
