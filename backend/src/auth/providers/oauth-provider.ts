@@ -6,7 +6,7 @@ export type OAuthProfile = {
 
 export interface OAuthProvider {
   name: 'GOOGLE' | 'KAKAO';
-  authUrl(state: string): string;
+  authUrl(state: string, reauth?: boolean): string;
   getProfile(code: string): Promise<OAuthProfile>;
   unlink(accessToken: string): Promise<void>;
 }

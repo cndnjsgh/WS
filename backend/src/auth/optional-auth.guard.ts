@@ -3,6 +3,7 @@ import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from '../users/user.entity';
+import { readAccessUserId } from './access-token';
 
 @Injectable()
 export class OptionalAuthGuard implements CanActivate {
@@ -14,15 +15,13 @@ export class OptionalAuthGuard implements CanActivate {
   async canActivate(ctx: ExecutionContext) {
     const req = ctx.switchToHttp().getRequest();
     req.user = null;
-    const token = req.cookies?.['access_token'];
-    if (!token) return true;
-    try {
-      const { sub } = await this.jwt.verifyAsync(token);
-      const user = await this.users.findOneBy({ id: sub });
-      if (user && !user.deletedAt) req.user = user;
-    } catch {
-      req.user = null;
-    }
+    const userId = await readAccessUserId(
+      this.jwt,
+      req.cookies?.['access_token'],
+    );
+    if (!userId) return true;
+    const user = await this.users.findOneBy({ id: userId });
+    if (user && !user.deletedAt) req.user = user;
     return true;
   }
 }

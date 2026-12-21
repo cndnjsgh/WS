@@ -23,9 +23,13 @@ import { CurrentUser } from './current-user.decorator';
 import { User } from '../users/user.entity';
 import { MeResponseDto } from './dto/me-response.dto';
 import { SignupDto } from './dto/signup.dto';
+import { WithdrawIntentDto } from './dto/withdraw-intent.dto';
 import { OAuthProvider } from './providers/oauth-provider';
 import { GoogleProvider } from './providers/google.provider';
 import { KakaoProvider } from './providers/kakao.provider';
+
+const WITHDRAW_INTENT = 'withdraw_intent';
+const secure = () => process.env.NODE_ENV === 'production';
 
 @Controller('auth')
 export class AuthController {
@@ -73,6 +77,23 @@ export class AuthController {
     return this.auth.logout(req, res);
   }
 
+  @UseGuards(JwtAuthGuard)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @Post('withdraw-intent')
+  @HttpCode(204)
+  withdrawIntent(
+    @Body() _dto: WithdrawIntentDto,
+    @Res({ passthrough: true }) res: Response,
+  ): void {
+    res.cookie(WITHDRAW_INTENT, randomBytes(16).toString('hex'), {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: secure(),
+      path: '/api/auth',
+      maxAge: 5 * 60 * 1000,
+    });
+  }
+
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @Get(':provider')
   async start(
@@ -83,14 +104,19 @@ export class AuthController {
   ) {
     if (purpose !== 'login' && !(await this.auth.currentUser(req)))
       return res.redirect('/login');
+    if (purpose === 'withdraw' && !req.cookies?.[WITHDRAW_INTENT])
+      return res.redirect('/me/withdraw?error=confirm_required');
 
     const state = randomBytes(16).toString('hex');
     res.cookie('oauth_state', `${state}.${purpose}`, {
       httpOnly: true,
       sameSite: 'lax',
+      secure: secure(),
       maxAge: 5 * 60 * 1000,
     });
-    res.redirect(this.providers[provider].authUrl(state));
+    res.redirect(
+      this.providers[provider].authUrl(state, purpose === 'withdraw'),
+    );
   }
 
   @Get(':provider/callback')
@@ -118,7 +144,12 @@ export class AuthController {
     const p = this.providers[provider];
     const profile = await p.getProfile(q.code);
     if (purpose === 'link') return this.auth.link(req, res, p.name, profile);
-    if (purpose === 'withdraw') return this.auth.withdraw(req, res, p, profile);
+    if (purpose === 'withdraw') {
+      const intended = Boolean(req.cookies?.[WITHDRAW_INTENT]);
+      res.clearCookie(WITHDRAW_INTENT, { path: '/api/auth' });
+      if (!intended) return res.redirect('/me/withdraw?error=confirm_required');
+      return this.auth.withdraw(req, res, p, profile);
+    }
     return this.auth.loginOrSignup(res, p.name, profile.id, profile.email);
   }
 }

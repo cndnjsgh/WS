@@ -19,6 +19,7 @@ const RESULTS = [
 const ERRORS: Record<string, string> = {
   reauth_mismatch: '연결된 계정과 다른 계정으로 확인했어요. 다시 시도해주세요.',
   cancelled: '본인 확인이 취소됐어요.',
+  confirm_required: '탈퇴 확인이 만료됐어요. 다시 입력하고 진행해주세요.',
 };
 
 export default function WithdrawPage() {
@@ -41,7 +42,7 @@ export default function WithdrawPage() {
   const start = async (provider: string) => {
     setBusy(true);
     try {
-      await api.get('/auth/me');
+      await api.post('/auth/withdraw-intent', { confirm: text });
       window.location.assign(`/api/auth/${provider.toLowerCase()}?purpose=withdraw`);
     } catch (err) {
       setError(errorMessage(err));

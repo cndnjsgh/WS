@@ -6,6 +6,7 @@ import {
   IsString,
   MaxLength,
   Min,
+  Max,
 } from 'class-validator';
 import { SAVE_TERMS } from '../labels';
 
@@ -32,6 +33,7 @@ export class ListSavingsQuery {
   @Type(() => Number)
   @IsInt()
   @Min(1)
+  @Max(1000)
   page = 1;
 }
 

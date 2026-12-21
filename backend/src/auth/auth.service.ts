@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, Repository } from 'typeorm';
+import { DataSource, LessThan, Repository } from 'typeorm';
 import { createHash, randomBytes } from 'crypto';
 import type { Response, Request } from 'express';
 import { User } from '../users/user.entity';
@@ -15,6 +15,11 @@ import { UserAuth } from '../users/user-auth.entity';
 import { RefreshToken } from '../users/refresh-token.entity';
 import { Bookmark } from '../savings/bookmark.entity';
 import { MeResponseDto } from './dto/me-response.dto';
+import {
+  SIGNUP_TOKEN_TYPE,
+  accessTokenPayload,
+  readAccessUserId,
+} from './access-token';
 import { LinkedAuthDto } from './dto/linked-auth.dto';
 import { OAuthProfile, OAuthProvider } from './providers/oauth-provider';
 import { KakaoProvider } from './providers/kakao.provider';
@@ -34,11 +39,11 @@ export class AuthService {
   ) {}
 
   async issueTokens(res: Response, userId: string) {
-    const accessToken = await this.jwt.signAsync(
-      { sub: userId },
-      { expiresIn: '15m' },
-    );
+    const accessToken = await this.jwt.signAsync(accessTokenPayload(userId), {
+      expiresIn: '15m',
+    });
     const refreshToken = randomBytes(32).toString('hex');
+    await this.refreshRepo.delete({ userId, expiresAt: LessThan(new Date()) });
     await this.refreshRepo.insert({
       userId,
       tokenHash: this.hash(refreshToken),
@@ -78,7 +83,13 @@ export class AuthService {
     }
 
     const signupToken = await this.jwt.signAsync(
-      { purpose: 'signup', provider, providerUserId, email },
+      {
+        typ: SIGNUP_TOKEN_TYPE,
+        purpose: 'signup',
+        provider,
+        providerUserId,
+        email,
+      },
       { expiresIn: '10m' },
     );
     res.cookie('signup_token', signupToken, {
@@ -139,6 +150,7 @@ export class AuthService {
       );
 
     let payload: {
+      typ?: string;
       purpose: string;
       provider: ProviderName;
       providerUserId: string;
@@ -151,7 +163,8 @@ export class AuthService {
         '가입 시간이 지났어요. 다시 로그인해주세요',
       );
     }
-    if (payload.purpose !== 'signup') throw new UnauthorizedException();
+    if (payload.purpose !== 'signup' || payload.typ !== SIGNUP_TOKEN_TYPE)
+      throw new UnauthorizedException();
 
     if (payload.email) {
       const dup = await this.userRepo
@@ -186,15 +199,13 @@ export class AuthService {
   }
 
   async currentUser(req: Request): Promise<User | null> {
-    const token = req.cookies?.['access_token'];
-    if (!token) return null;
-    try {
-      const { sub } = await this.jwt.verifyAsync<{ sub: string }>(token);
-      const user = await this.userRepo.findOneBy({ id: sub });
-      return user && !user.deletedAt ? user : null;
-    } catch {
-      return null;
-    }
+    const userId = await readAccessUserId(
+      this.jwt,
+      req.cookies?.['access_token'],
+    );
+    if (!userId) return null;
+    const user = await this.userRepo.findOneBy({ id: userId });
+    return user && !user.deletedAt ? user : null;
   }
 
   async link(

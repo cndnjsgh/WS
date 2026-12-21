@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { IsIn, IsInt, IsOptional, Min } from 'class-validator';
+import { IsIn, IsInt, IsOptional, Min, Max } from 'class-validator';
 
 export class MySummaryDto {
   bookmarkCount: number;
@@ -32,6 +32,7 @@ export class MyPostsQuery {
   @Type(() => Number)
   @IsInt()
   @Min(1)
+  @Max(1000)
   page = 1;
 }
 

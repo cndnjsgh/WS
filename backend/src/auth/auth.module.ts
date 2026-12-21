@@ -19,9 +19,13 @@ import { Bookmark } from '../savings/bookmark.entity';
     TypeOrmModule.forFeature([User, UserAuth, RefreshToken, Bookmark]),
     JwtModule.registerAsync({
       inject: [ConfigService],
-      useFactory: (config: ConfigService) => ({
-        secret: config.get('JWT_SECRET'),
-      }),
+      useFactory: (config: ConfigService) => {
+        const secret = config.get<string>('JWT_SECRET');
+        if (!secret || secret.length < 32) {
+          throw new Error('JWT_SECRET은 32자 이상의 무작위 문자열이어야 해요');
+        }
+        return { secret };
+      },
     }),
   ],
   controllers: [AuthController, MeController],

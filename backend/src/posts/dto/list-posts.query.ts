@@ -6,6 +6,7 @@ import {
   IsString,
   MaxLength,
   Min,
+  Max,
 } from 'class-validator';
 
 export class ListPostsQuery {
@@ -17,6 +18,7 @@ export class ListPostsQuery {
   @Type(() => Number)
   @IsInt()
   @Min(1)
+  @Max(1000)
   page = 1;
 
   @IsOptional()

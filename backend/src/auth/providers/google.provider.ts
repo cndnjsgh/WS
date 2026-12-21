@@ -7,7 +7,7 @@ export class GoogleProvider implements OAuthProvider {
   name = 'GOOGLE' as const;
   constructor(private config: ConfigService) {}
 
-  authUrl(state: string) {
+  authUrl(state: string, reauth = false) {
     const url = new URL('https://accounts.google.com/o/oauth2/v2/auth');
     url.searchParams.set('client_id', this.config.get('GOOGLE_CLIENT_ID')!);
     url.searchParams.set(
@@ -17,6 +17,10 @@ export class GoogleProvider implements OAuthProvider {
     url.searchParams.set('response_type', 'code');
     url.searchParams.set('scope', 'openid email profile');
     url.searchParams.set('state', state);
+    if (reauth) {
+      url.searchParams.set('prompt', 'select_account consent');
+      url.searchParams.set('max_age', '0');
+    }
     return url.toString();
   }
 

@@ -17,7 +17,7 @@ export class KakaoProvider implements OAuthProvider {
   private readonly logger = new Logger(KakaoProvider.name);
   constructor(private config: ConfigService) {}
 
-  authUrl(state: string) {
+  authUrl(state: string, reauth = false) {
     const url = new URL('https://kauth.kakao.com/oauth/authorize');
     url.searchParams.set('client_id', this.config.get('KAKAO_CLIENT_ID')!);
     url.searchParams.set(
@@ -26,6 +26,7 @@ export class KakaoProvider implements OAuthProvider {
     );
     url.searchParams.set('response_type', 'code');
     url.searchParams.set('state', state);
+    if (reauth) url.searchParams.set('prompt', 'login');
     return url.toString();
   }
 
