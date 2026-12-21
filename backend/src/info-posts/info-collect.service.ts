@@ -1,69 +1,82 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import Parser from 'rss-parser';
+import { In, Repository } from 'typeorm';
 import { InfoPost } from './info-post.entity';
 import { CollectResultDto } from './dto/collect-result.dto';
+import {
+  FSC_PRESS_LIST_URL,
+  FSC_PUBLISHER,
+  parsePressBody,
+  parsePressList,
+  pressDate,
+  pressUrl,
+} from './fsc-press';
 
-function normalizeUrl(raw: string) {
-  const u = new URL(raw);
-  [...u.searchParams.keys()].filter((k) => k.startsWith('utm_')).forEach((k) => u.searchParams.delete(k));
-  u.hash = '';
-  return u.toString();
-}
-
-function cleanPublisher(title: string | undefined) {
-  const first = (title ?? '').split(/\s*[|:»]\s*/)[0].trim();
-  const name = first.replace(/(\s+(경제|금융|증권|뉴스|최신기사|섹션))+$/, '').trim();
-  return (name || '알 수 없음').slice(0, 100);
-}
+const HEADERS = { 'User-Agent': 'Mozilla/5.0 (compatible; WS-portfolio)' };
+const MAX_DETAILS = 20;
 
 @Injectable()
 export class InfoCollectService {
   private readonly logger = new Logger(InfoCollectService.name);
-  private parser = new Parser({ timeout: 10000 });
 
-  constructor(
-    @InjectRepository(InfoPost) private repo: Repository<InfoPost>,
-    private config: ConfigService,
-  ) {}
+  constructor(@InjectRepository(InfoPost) private repo: Repository<InfoPost>) {}
 
   @Cron(CronExpression.EVERY_HOUR)
   async scheduledCollect(): Promise<void> {
     const { inserted } = await this.collect();
-    this.logger.log(`정보글 수집 완료: 새 기사 ${inserted}개`);
+    this.logger.log(`금융위원회 보도자료 수집 완료: 새 글 ${inserted}개`);
   }
 
   async collect(): Promise<CollectResultDto> {
-    const feeds = (this.config.get<string>('INFO_FEEDS') ?? '')
-      .split(',')
-      .map((f) => f.trim())
-      .filter(Boolean);
+    let list: ReturnType<typeof parsePressList>;
+    try {
+      list = parsePressList(await this.fetchText(FSC_PRESS_LIST_URL));
+    } catch (e) {
+      this.logger.error(`보도자료 목록을 읽지 못했어요: ${(e as Error).message}`);
+      return { inserted: 0 };
+    }
+    if (list.length === 0) {
+      this.logger.warn('보도자료 목록에서 글을 찾지 못했어요. 페이지 구조가 바뀌었는지 확인하세요');
+      return { inserted: 0 };
+    }
+
+    const urls = list.map((item) => pressUrl(item.id));
+    const saved = await this.repo.find({ select: { url: true }, where: { url: In(urls) } });
+    const savedUrls = new Set(saved.map((p) => p.url));
+    const fresh = list.filter((item) => !savedUrls.has(pressUrl(item.id))).slice(0, MAX_DETAILS);
+
     let inserted = 0;
-
-    for (const feedUrl of feeds) {
+    for (const item of fresh) {
+      const url = pressUrl(item.id);
+      let description: string | null = null;
       try {
-        const feed = await this.parser.parseURL(feedUrl);
-        const publisher = cleanPublisher(feed.title);
-        const rows = feed.items
-          .filter((item) => item.link && item.title)
-          .map((item) => ({
-            url: normalizeUrl(item.link!),
-            title: item.title!.trim().slice(0, 255),
-            publisher,
-            description: item.contentSnippet?.trim().slice(0, 300) || null,
-            publishedAt: item.isoDate ? new Date(item.isoDate) : new Date(),
-          }));
-        if (rows.length === 0) continue;
-
-        const result = await this.repo.createQueryBuilder().insert().into(InfoPost).values(rows).orIgnore().execute();
-        inserted += (result.raw as unknown[]).length;
+        description = parsePressBody(await this.fetchText(url));
       } catch (e) {
-        this.logger.error(`수집 실패: ${feedUrl} (${(e as Error).message})`);
+        this.logger.warn(`보도자료 본문을 읽지 못했어요: ${url} (${(e as Error).message})`);
       }
+      const result = await this.repo
+        .createQueryBuilder()
+        .insert()
+        .into(InfoPost)
+        .values({
+          url,
+          title: item.title.slice(0, 255),
+          publisher: FSC_PUBLISHER,
+          description,
+          publishedAt: pressDate(item.date),
+        })
+        .orIgnore()
+        .execute();
+      inserted += (result.raw as unknown[]).length;
+      await new Promise((r) => setTimeout(r, 500));
     }
     return { inserted };
+  }
+
+  private async fetchText(url: string): Promise<string> {
+    const res = await fetch(url, { headers: HEADERS, signal: AbortSignal.timeout(15000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.text();
   }
 }

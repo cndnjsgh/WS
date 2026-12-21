@@ -45,14 +45,13 @@ export default function InfoListPage() {
       .catch(() => setPopular([]));
   }, []);
 
-  const publishers = [...new Set((data?.items ?? []).map((n) => n.publisher))];
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
       <div className="space-y-4 lg:col-span-2">
         <div className="flex items-baseline gap-3">
           <h1 className="text-2xl font-bold text-slate-900">금융 뉴스</h1>
-          <p className="text-sm text-slate-400">경제 기사를 모아서 보여줘요</p>
+          <p className="text-sm text-slate-400">금융위원회 보도자료를 모아서 보여줘요</p>
         </div>
 
         <div className="rounded-2xl border border-brand-100 bg-white px-6">
@@ -120,12 +119,18 @@ export default function InfoListPage() {
             ))}
           </ol>
         </SideCard>
-        {publishers.length > 0 && (
-          <SideCard title="뉴스 출처">
-            <p className="text-sm leading-6 text-slate-500">{publishers.join(' · ')}</p>
-            <p className="mt-1 text-xs text-slate-400">RSS로 자동 수집해요</p>
-          </SideCard>
-        )}
+        <SideCard title="출처">
+          <p className="text-sm leading-6 text-slate-500">
+            금융위원회 보도자료 (
+            <a href="https://www.fsc.go.kr/no010101" target="_blank" rel="noopener noreferrer" className="text-brand-600 hover:underline">
+              fsc.go.kr
+            </a>
+            )
+          </p>
+          <p className="mt-1 text-xs leading-5 text-slate-400">
+            제목과 요약, 원문 링크만 보여줘요. 전문과 첨부파일은 금융위원회 누리집에서 볼 수 있어요.
+          </p>
+        </SideCard>
       </aside>
     </div>
   );

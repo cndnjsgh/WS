@@ -39,13 +39,13 @@ export default function InfoDetailPage() {
       <Card>
         <div className="flex items-center gap-2 text-sm text-slate-500">
           <Badge>{post.publisher}</Badge>
-          <span>{new Date(post.publishedAt).toLocaleString('ko-KR')}</span>
+          <span>{new Date(post.publishedAt).toLocaleDateString('ko-KR')}</span>
         </div>
         <h1 className="mt-3 text-2xl font-bold text-slate-900">{post.title}</h1>
         {post.description ? (
           <p className="mt-6 whitespace-pre-wrap leading-7 text-slate-700">{post.description}</p>
         ) : (
-          <p className="mt-6 text-sm text-slate-400">요약이 제공되지 않는 기사예요. 원문에서 확인해 주세요.</p>
+          <p className="mt-6 text-sm text-slate-400">요약을 가져오지 못했어요. 원문에서 확인해 주세요.</p>
         )}
         <a
           href={post.url}
@@ -53,8 +53,9 @@ export default function InfoDetailPage() {
           rel="noopener noreferrer"
           className="mt-6 inline-flex items-center gap-1 rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600"
         >
-          원문 보기 ↗
+          금융위원회 원문 보기 ↗
         </a>
+        <p className="mt-3 text-xs text-slate-400">출처: 금융위원회 보도자료. 전문과 첨부파일은 원문에서 볼 수 있어요.</p>
         <div className="mt-8 border-t border-brand-100 pt-4">
           <LikeButton key={post.id} target="info-posts" postId={post.id} liked={post.liked} likeCount={post.likeCount} />
         </div>

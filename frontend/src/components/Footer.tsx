@@ -7,7 +7,7 @@ export function Footer() {
           <p className="mt-1 whitespace-nowrap">적금 추천 · 금융 뉴스 · 커뮤니티</p>
         </div>
         <div className="flex-1 leading-6">
-          <p>데이터 출처: 금융감독원 금융상품통합비교공시 (매일 오전 6시 갱신)</p>
+          <p>데이터 출처: 금융감독원 금융상품통합비교공시 (매일 오전 6시 갱신) · 금융위원회 보도자료</p>
           <p>표시된 금리와 수령액은 참고용이며 실제 가입 조건에 따라 달라질 수 있어요.</p>
         </div>
         <div className="leading-6 sm:text-right">
